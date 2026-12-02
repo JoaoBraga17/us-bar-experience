@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>US Bar Experience</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+
+    <main>
+
+        <!-- PRIMEIRA TELA -->
+        <section class="inicio">
+
+            <img
+                src="imagens/logo-us-bar.png"
+                alt="Logo US Bar"
+                class="logo-inicio"
+            >
+
+            <h2>Encontre seus drinks</h2>
+
+            <p>
+                Descubra bebidas que combinam
+                com seu gosto e sua experiência.
+            </p>
+
+            <button id="comecar" type="button">
+                Começar experiência
+            </button>
+
+        </section>
+
+
+        <!-- SEGUNDA TELA -->
+        <section class="formulario" id="formulario" hidden>
+
+            <h2>Vamos conhecer seu evento?</h2>
+
+            <p>
+                Conte um pouco sobre a experiência que deseja viver.
+            </p>
+
+            <!-- BLOCO 1: EVENTO -->
+            <div class="grupo-formulario">
+
+                <h3>01. Sobre seu evento</h3>
+
+                <label for="nome">Seu nome:</label>
+                <input type="text" id="nome" placeholder="Digite seu nome">
+
+                <label for="evento">Tipo de evento:</label>
+
+                <select id="evento">
+                    <option value="">Selecione</option>
+                    <option value="Casamento">Casamento</option>
+                    <option value="Aniversário">Aniversário</option>
+                    <option value="Formatura">Formatura</option>
+                    <option value="Confraternização">Confraternização</option>
+                    <option value="Outro">Outro</option>
+                </select>
+
+                <label for="convidados">Quantidade de convidados:</label>
+
+                <input
+                    type="number"
+                    id="convidados"
+                    min="1"
+                    placeholder="Ex.: 80"
+                >
+
+                <label for="dataEvento">Data do evento:</label>
+
+                <input type="date" id="dataEvento">
+
+            </div>
+
+
+            <!-- BLOCO 2: BEBIDAS -->
+            <div class="grupo-formulario">
+
+                <h3>02. Quais bebidas você prefere?</h3>
+
+                <p>Você pode escolher mais de uma opção.</p>
+
+                <div class="opcoes">
+
+                    <label>
+                        <input type="checkbox" name="base" value="Cachaça">
+                        Cachaça
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="base" value="Vodka">
+                        Vodka
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="base" value="Gin">
+                        Gin
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="base" value="Rum">
+                        Rum
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="base" value="Whisky">
+                        Whisky
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="base" value="Campari">
+                        Campari
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- BLOCO 3: SABORES -->
+            <div class="grupo-formulario">
+
+                <h3>03. Quais sabores combinam com você?</h3>
+
+                <p>Escolha quantas opções desejar.</p>
+
+                <div class="opcoes">
+
+                    <label>
+                        <input type="checkbox" name="sabor" value="Doce">
+                        Doce
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="sabor" value="Cítrico">
+                        Cítrico
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="sabor" value="Refrescante">
+                        Refrescante
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="sabor" value="Amargo">
+                        Amargo
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="sabor" value="Aromático">
+                        Aromático
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="sabor" value="Suave">
+                        Suave
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- BLOCO 4: PREFERÊNCIA -->
+            <div class="grupo-formulario">
+
+                <h3>04. Qual tipo de experiência você procura?</h3>
+
+                <div class="opcoes">
+
+                    <label>
+                        <input type="radio" name="alcool" value="alcoolico">
+                        Somente drinks alcoólicos
+                    </label>
+
+                    <label>
+                        <input type="radio" name="alcool" value="sem_alcool">
+                        Somente drinks sem álcool
+                    </label>
+
+                    <label>
+                        <input type="radio" name="alcool" value="ambos">
+                        Quero os dois tipos
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- RESULTADOS -->
+            <button id="gerarDrinks" type="button">
+                Sugestão de drinks
+            </button>
+
+            <p id="mensagem"></p>
+
+            <div id="resultado"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ARQUIVOS JAVASCRIPT -->
+    <script src="js/drinks.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
