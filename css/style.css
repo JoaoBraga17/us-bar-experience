@@ -1,562 +1,206 @@
+/* US BAR EXPERIENCE — visual premium e responsivo */
+:root {
+    --preto: #111111;
+    --preto-card: #1c1a16;
+    --dourado: #c5a45a;
+    --dourado-claro: #e0c47a;
+    --areia: #f2e8d5;
+    --areia-suave: #d8c7a3;
+    --borda: #8c6a32;
+}
 
-/* Configurações gerais */
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
-}
-
-/* Corpo da página */
-body {
-    background-color: #111111;
-    color: #F2E8D5;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-}
-
-/* Cabeçalho */
-header {
-    text-align: center;
-    padding: 40px 20px;
-    border-bottom: 1px solid #8C6A32;
-}
-
-header h1 {
-    color: #C5A45A;
-    font-size: 36px;
-    letter-spacing: 5px;
-}
-
-header p {
-    color: #D8C7A3;
-    margin-top: 10px;
-    font-size: 14px;
-    letter-spacing: 2px;
-}
-
-/* Conteúdo principal */
-main {
-    max-width: 700px;
-    margin: 60px auto;
-    padding: 20px;
-}
-
-/* Apresentação inicial */
-.inicio {
-    text-align: center;
-    padding: 50px 25px;
-    background-color: #1C1C1C;
-    border: 1px solid #5C4828;
-    border-radius: 12px;
-}
-
-.inicio h2 {
-    color: #C5A45A;
-    font-size: 28px;
-    margin-bottom: 20px;
-}
-
-.inicio p {
-    color: #D8D0C2;
-    line-height: 1.6;
-    margin-bottom: 30px;
-}
-
-/* Botão */
-button {
-    background-color: #C5A45A;
-    color: #111111;
-    border: none;
-    padding: 15px 30px;
-    border-radius: 6px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-button:hover {
-    background-color: #E0C47A;
-    transform: scale(1.03);
-}
-.card-drink {
-    background-color: #1c1c1c;
-    color: #d4af70;
-    border: 1px solid #b08d57;
-    border-radius: 10px;
-    padding: 20px;
-    margin: 12px 0;
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-}
-.badge-drink {
-    display: inline-block;
-    background-color: #b08d57;
-    color: #1c1c1c;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    margin: 8px 4px;
-    font-weight: bold;
-}
-
-/* ===== ACABAMENTO VISUAL US BAR ===== */
-
-/* Fundo com profundidade */
-body {
-    background: linear-gradient(135deg, #111111, #1a1712, #111111);
-}
-
-/* Cabeçalho */
-header {
-    background-color: rgba(0, 0, 0, 0.35);
-}
-
-/* Área principal */
-main {
-    width: 90%;
-}
-
-/* Tela de apresentação */
-.inicio {
-    background: linear-gradient(145deg, #24211b, #171717);
-    border: 1px solid #8C6A32;
-    border-radius: 16px;
-    padding: 65px 30px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
-}
-
-.inicio h2 {
-    letter-spacing: 1px;
-    line-height: 1.3;
-}
-
-.inicio p {
-    max-width: 500px;
-    margin: 0 auto 30px;
-}
-
-/* Efeito dos botões */
-button {
-    letter-spacing: 0.5px;
-    box-shadow: 0 4px 15px rgba(197, 164, 90, 0.15);
-}
-
-button:hover {
-    box-shadow: 0 6px 20px rgba(197, 164, 90, 0.3);
-}
-
-/* Painel do formulário */
-.formulario {
-    background: rgba(28, 28, 28, 0.96);
-    border: 1px solid #8C6A32;
-    border-radius: 14px;
-    padding: 30px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
-}
-
-/* Campos de texto e seleção */
-.formulario input:not([type="checkbox"]):not([type="radio"]),
-.formulario select {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0 18px;
-    background-color: #111111;
-    color: #F2E8D5;
-    border: 1px solid #8C6A32;
-    border-radius: 6px;
-}
-
-/* Foco nos campos */
-.formulario input:focus,
-.formulario select:focus {
-    outline: 1px solid #C5A45A;
-    border-color: #C5A45A;
-}
-
-/* Opções de seleção */
-.formulario input[type="checkbox"],
-.formulario input[type="radio"] {
-    accent-color: #C5A45A;
-}
-
-/* Ajustes para celular */
-@media (max-width: 600px) {
-    main {
-        width: 100%;
-        margin: 25px auto;
-        padding: 12px;
-    }
-
-    .inicio {
-        padding: 45px 20px;
-    }
-
-    .inicio h2 {
-        font-size: 24px;
-    }
-
-    .formulario {
-        padding: 20px 15px;
-    }
-}
-
-/* Organização dos blocos do formulário */
-.grupo-formulario {
-    background-color: #22201b;
-    border: 1px solid #5C4828;
-    border-radius: 10px;
-    padding: 22px;
-    margin: 25px 0;
-}
-
-.grupo-formulario h3 {
-    color: #C5A45A;
-    margin-bottom: 15px;
-    font-size: 19px;
-}
-
-.grupo-formulario p {
-    color: #D8C7A3;
-    margin-bottom: 15px;
-}
-
-/* Organização das opções */
-.opcoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.opcoes label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #F2E8D5;
-    cursor: pointer;
-}
-
-/* Opções com aparência de cartões */
-.opcoes label {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 18px;
-    background-color: #171717;
-    border: 1px solid #5C4828;
-    border-radius: 8px;
-    color: #F2E8D5;
-    cursor: pointer;
-    transition: 0.25s;
-}
-
-/* Efeito ao passar o mouse */
-.opcoes label:hover {
-    border-color: #C5A45A;
-    background-color: #29251d;
-}
-
-/* Destaque quando selecionado */
-.opcoes label:has(input:checked) {
-    background-color: #C5A45A;
-    color: #111111;
-    border-color: #E0C47A;
-    font-weight: bold;
-}
-
-/* Aparência das caixas de seleção */
-.opcoes input {
-    accent-color: #111111;
-    cursor: pointer;
-}
-
-/* Campo de data do evento */
-.formulario input[type="date"] {
-    width: 100%;
-    min-height: 48px;
-    padding: 12px 14px;
-    margin: 8px 0 18px;
-    background-color: #111111;
-    color: #F2E8D5;
-    border: 1px solid #8C6A32;
-    border-radius: 8px;
-    font-family: Arial, sans-serif;
-    font-size: 15px;
-    color-scheme: dark;
-    cursor: pointer;
-}
-
-.formulario input[type="date"]:focus {
-    outline: none;
-    border-color: #C5A45A;
-    box-shadow: 0 0 8px rgba(197, 164, 90, 0.25);
-}
-
-/* Ícone do calendário */
-.formulario input[type="date"]::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: invert(75%) sepia(30%) saturate(500%)
-            hue-rotate(5deg);
-}
-
-/* Botão de contato pelo WhatsApp */
-#whatsappUSBar {
-    display: block;
-    width: 100%;
-    margin-top: 25px;
-    padding: 17px 20px;
-    background-color: #C5A45A;
-    color: #111111;
-    border: 1px solid #E0C47A;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-#whatsappUSBar:hover {
-    background-color: #E0C47A;
-    transform: translateY(-2px);
-}
-
-/* Botão para trocar sugestão */
-.botao-trocar {
-    display: block;
-    width: 100%;
-    margin-top: 20px;
-    padding: 13px;
-    background-color: transparent;
-    color: #C5A45A;
-    border: 1px solid #8C6A32;
-    border-radius: 8px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.botao-trocar:hover {
-    background-color: #C5A45A;
-    color: #111111;
-}
-
-/* LOGO DA PRIMEIRA TELA */
-.logo-inicio {
-    display: block;
-    width: 100%;
-    max-width: 320px;
-    height: auto;
-    margin: 0 auto 30px;
-    object-fit: contain;
-}
-
-/* IMAGEM SENSORIAL DA SEGUNDA TELA */
-.formulario {
-    background:
-        linear-gradient(
-            rgba(15, 14, 12, 0.82),
-            rgba(15, 14, 12, 0.92)
-        ),
-        url("../imagens/experiencia-us-bar.png");
-
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-}
-
-/* AJUSTES PARA CELULAR */
-@media (max-width: 600px) {
-
-    .logo-inicio {
-        max-width: 250px;
-    }
-
-    .formulario {
-        background-attachment: scroll;
-    }
-
-}
-/* AJUSTE DO TAMANHO DA LOGO */
-.logo-inicio {
-    display: block;
-    width: 180px;
-    max-width: 65%;
-    max-height: 130px;
-    height: auto;
-    object-fit: contain;
-    margin: 0 auto 25px;
-}/* IMAGEM DE FUNDO DA SEGUNDA TELA */
-.formulario {
-    background-image:
-        linear-gradient(
-            rgba(15, 14, 12, 0.72),
-            rgba(15, 14, 12, 0.88)
-        ),
-        url("../imagens/experiencia-us-bar.png");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: scroll;
-
-    min-height: 100vh;
-}
-/* SEGUNDA TELA EM TELA CHEIA */
-.formulario {
-    width: 100%;
-    min-height: 100vh;
-    box-sizing: border-box;
-
-    background-image:
-        linear-gradient(
-            rgba(15, 14, 12, 0.65),
-            rgba(15, 14, 12, 0.78)
-        ),
-        url("../imagens/experiencia-us-bar.png");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-
-    border-radius: 0;
-    margin: 0;
-}
-
-/* Ajuste para celulares */
-@media (max-width: 600px) {
-    .formulario {
-        background-attachment: scroll;
-    }
-}
-
-/* =================================
-   PRIMEIRA TELA - US BAR
-================================= */
-
-.inicio {
-    text-align: center;
-    min-height: 75vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-.cabecalho-inicio {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.logo-inicio {
-    display: block;
-    width: 180px;
-    max-width: 65%;
-    max-height: 130px;
-    height: auto;
-    object-fit: contain;
-    margin: 0 auto 25px;
-}
-
-
-/* =================================
-   SEGUNDA TELA - EXPERIÊNCIA
-================================= */
-
-body:has(.formulario:not([hidden])) {
     margin: 0;
     padding: 0;
 }
 
-body:has(.formulario:not([hidden])) main {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-}
-
-.formulario {
-    width: 100%;
-    min-height: 100vh;
-    box-sizing: border-box;
-
-    margin: 0;
-    padding: 45px 7%;
-
-    background:
-        linear-gradient(
-            rgba(15, 14, 12, 0.68),
-            rgba(15, 14, 12, 0.84)
-        ),
-        url("../imagens/experiencia-us-bar.png");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-}
-
-.formulario h2 {
-    text-align: center;
-    color: #F2E8D5;
-}
-
-.formulario > p {
-    text-align: center;
-    color: #D8C7A3;
-}
-
-
-/* =================================
-   BLOCOS DO FORMULÁRIO
-================================= */
-
-.grupo-formulario {
-    background-color: rgba(25, 23, 19, 0.88);
-    border: 1px solid #8C6A32;
-    border-radius: 10px;
-    padding: 22px;
-    margin: 25px 0;
-}
-
-
-/* =================================
-   CELULARES
-================================= */
-
-@media (max-width: 600px) {
-
-    .inicio {
-        padding: 35px 20px;
-    }
-
-    .logo-inicio {
-        width: 150px;
-        max-height: 110px;
-    }
-
-    .formulario {
-        padding: 30px 15px;
-        background-attachment: scroll;
-    }
-
-    .grupo-formulario {
-        padding: 18px 14px;
-    }
-
-}
-/* Garante que elementos ocultos realmente desapareçam */
 [hidden] {
     display: none !important;
 }
 
-/* Segunda tela ocupa toda a janela */
+html {
+    min-height: 100%;
+    background: var(--preto);
+}
+
+body {
+    min-height: 100vh;
+    color: var(--areia);
+    background: linear-gradient(135deg, #111111, #1a1712, #111111);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    border: 1px solid var(--dourado-claro);
+    border-radius: 8px;
+    padding: 15px 24px;
+    color: var(--preto);
+    background: var(--dourado);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+button:hover {
+    background: var(--dourado-claro);
+    transform: translateY(-1px);
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--dourado-claro);
+    outline-offset: 3px;
+}
+
+/* Abertura: uma única tela inicial, sem duplicação por breakpoint */
+main {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.inicio {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background:
+        linear-gradient(rgba(10, 9, 8, .78), rgba(10, 9, 8, .88)),
+        url("../imagens/experiencia-us-bar.png") center / cover no-repeat;
+}
+
+.inicio-conteudo {
+    width: min(100%, 980px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo-inicio {
+    display: block;
+    width: 310px;
+    max-width: min(78vw, 310px);
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    box-shadow: 0 12px 42px rgba(0, 0, 0, .48);
+}
+
+.assinatura-marca {
+    margin: 2px 0 14px;
+    color: var(--dourado-claro);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(25px, 3.5vw, 34px);
+    letter-spacing: .5px;
+}
+
+.destaque-essencia {
+    margin-bottom: 14px;
+    color: var(--areia);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+}
+
+.apresentacao {
+    max-width: 760px;
+    color: var(--areia-suave);
+    line-height: 1.75;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.frase-assinatura {
+    margin: 12px 0 30px;
+    color: var(--dourado-claro);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(17px, 2.4vw, 21px);
+    letter-spacing: .4px;
+}
+
+.pilares {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    margin: 0 0 30px;
+    perspective: 1000px;
+}
+
+.pilar {
+    position: relative;
+    min-height: 205px;
+    padding: 24px 19px;
+    background: linear-gradient(145deg, rgba(35, 30, 23, .94), rgba(15, 14, 13, .94));
+    border: 1px solid rgba(197, 164, 90, .65);
+    border-radius: 13px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+    transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+    animation: cardFlutuar 5s ease-in-out infinite;
+}
+
+.pilar:nth-child(2) { animation-delay: .45s; }
+.pilar:nth-child(3) { animation-delay: .9s; }
+
+.pilar:hover {
+    transform: translateY(-9px) scale(1.025);
+    border-color: var(--dourado-claro);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .4), 0 0 22px rgba(197, 164, 90, .16);
+    animation-play-state: paused;
+}
+
+.pilar-numero {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--dourado-claro);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.pilar h2 {
+    margin-bottom: 12px;
+    color: var(--dourado);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21px;
+    font-weight: 500;
+}
+
+.pilar p {
+    color: var(--areia-suave);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+@keyframes cardFlutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pilar { animation: none; transition: none; }
+}
+
+/* Formulário sensorial em tela cheia */
+body.experiencia-ativa {
+    margin: 0;
+    padding: 0;
+}
+
+body.experiencia-ativa .inicio {
+    display: none !important;
+}
+
 body.experiencia-ativa main {
     width: 100%;
     max-width: none;
@@ -564,15 +208,260 @@ body.experiencia-ativa main {
     padding: 0;
 }
 
-body.experiencia-ativa #cabecalho {
-    display: none;
-}
-
-body.experiencia-ativa .formulario {
+.formulario {
     width: 100%;
     min-height: 100vh;
     margin: 0;
-    box-sizing: border-box;
-    border: none;
+    padding: 42px 20px;
+    border: 0;
     border-radius: 0;
+    background:
+        linear-gradient(rgba(15, 14, 12, .76), rgba(15, 14, 12, .88)),
+        url("../imagens/experiencia-us-bar.png") center / cover no-repeat fixed;
+}
+
+.conteudo-formulario {
+    width: min(100%, 850px);
+    margin: 0 auto;
+}
+
+.formulario h2 {
+    color: var(--areia);
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(25px, 4vw, 32px);
+    font-weight: 500;
+}
+
+.subtitulo-formulario {
+    margin: 12px 0 28px;
+    color: var(--areia-suave);
+    text-align: center;
+    line-height: 1.6;
+}
+
+.grupo-formulario {
+    margin: 22px 0;
+    padding: 22px;
+    background: rgba(25, 23, 19, .9);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.grupo-formulario h3 {
+    margin-bottom: 14px;
+    color: var(--dourado);
+    font-size: 19px;
+}
+
+.grupo-formulario p {
+    margin-bottom: 14px;
+    color: var(--areia-suave);
+    line-height: 1.5;
+}
+
+.grupo-formulario > label {
+    display: block;
+    margin: 10px 0 5px;
+    color: var(--areia);
+}
+
+.formulario input:not([type="checkbox"]):not([type="radio"]),
+.formulario select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin: 7px 0 17px;
+    padding: 11px 12px;
+    color: var(--areia);
+    background: #111111;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+}
+
+.formulario input[type="date"] {
+    color-scheme: dark;
+}
+
+.formulario input[type="checkbox"],
+.formulario input[type="radio"] {
+    accent-color: var(--dourado);
+}
+
+.opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+
+.opcoes label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 14px;
+    color: var(--areia);
+    background: #171717;
+    border: 1px solid #5c4828;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.35;
+}
+
+.opcoes label:has(input:checked) {
+    color: var(--preto);
+    background: var(--dourado);
+    border-color: var(--dourado-claro);
+    font-weight: 700;
+}
+
+.opcoes-vertical {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+#gerarDrinks {
+    display: block;
+    width: 100%;
+    margin: 26px 0 18px;
+}
+
+#mensagem {
+    margin: 14px 0;
+    color: var(--dourado-claro);
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* Cartões e estados de recomendação */
+.card-drink, .card-estado {
+    margin: 14px 0;
+    padding: 22px;
+    color: var(--areia);
+    background: rgba(28, 26, 22, .96);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.card-drink h3, .card-estado h3 {
+    margin-bottom: 12px;
+    color: var(--dourado-claro);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+}
+
+.card-drink p, .card-estado p {
+    margin: 8px 0;
+    color: var(--areia-suave);
+    line-height: 1.55;
+}
+
+.badge-drink {
+    display: inline-block;
+    margin: 8px 4px 2px;
+    padding: 6px 11px;
+    color: var(--preto);
+    background: var(--dourado);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.botao-trocar {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    color: var(--dourado-claro);
+    background: transparent;
+    border: 1px solid var(--borda);
+    box-shadow: none;
+}
+
+.botao-trocar:hover {
+    color: var(--preto);
+    background: var(--dourado);
+}
+
+#whatsappUSBar, .botao-whatsapp-card {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 15px 18px;
+    color: #111111;
+    background: var(--dourado);
+    border: 1px solid var(--dourado-claro);
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+#whatsappUSBar:hover, .botao-whatsapp-card:hover {
+    background: var(--dourado-claro);
+}
+
+@media (max-width: 650px) {
+    .inicio {
+        width: 100%;
+        min-height: 100svh;
+        padding: 34px 18px;
+        background-position: center;
+        background-attachment: scroll;
+    }
+
+    .logo-inicio {
+        width: 245px;
+        max-width: min(76vw, 245px);
+        margin-bottom: 15px;
+    }
+
+    .assinatura-marca {
+        font-size: 27px;
+    }
+
+    .apresentacao {
+        font-size: 14px;
+        line-height: 1.65;
+    }
+
+    .pilares {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .pilar {
+        min-height: auto;
+        padding: 20px 18px;
+        animation-duration: 6s;
+    }
+
+    .pilar p {
+        font-size: 13px;
+    }
+
+    .formulario {
+        min-height: 100svh;
+        padding: 28px 14px;
+        background-attachment: scroll;
+    }
+
+    .grupo-formulario {
+        padding: 18px 14px;
+    }
+
+    .opcoes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .opcoes label {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    button {
+        min-height: 48px;
+    }
 }
