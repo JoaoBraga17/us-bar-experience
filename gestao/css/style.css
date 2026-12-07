@@ -31,3 +31,9 @@
 
 /* Módulo Financeiro */
 .finance-tab-panel{min-width:0}.finance-kpi-grid{margin-top:12px}.finance-cash-panel{display:flex;align-items:flex-start;flex-direction:column;gap:12px}.finance-cash-result{font-family:Georgia,serif;font-size:clamp(26px,3vw,38px);font-weight:400;color:var(--gold-light)}.finance-tab-panel .table-wrap{margin-top:18px}.finance-tab-panel table{min-width:760px}
+
+/* Módulos Equipe e Relatórios */
+.team-tab-panel,.report-tab-panel{min-width:0}.team-tab-panel .table-wrap,.report-tab-panel .table-wrap{margin-top:18px}
+.team-subnav-button,.report-subnav-button{border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);padding:9px 13px;cursor:pointer;font:inherit;font-size:12px}
+.team-subnav-button.active,.team-subnav-button:hover,.report-subnav-button.active,.report-subnav-button:hover{background:rgba(197,164,90,.12);color:var(--gold-light);border-color:var(--gold)}
+.team-tab-panel table,.report-tab-panel table{min-width:760px}
