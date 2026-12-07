@@ -7,141 +7,146 @@ const money=value=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL
 const number=value=>new Intl.NumberFormat("pt-BR").format(Number(value)||0);
 const percent=value=>`${(Number(value)||0).toLocaleString("pt-BR",{maximumFractionDigits:1})}%`;
 const safeText=value=>value===null||value===undefined||value===""?"—":String(value);
+const client=()=>window.usbarSupabase;
+const el=id=>document.getElementById(id);
+const formData=form=>Object.fromEntries(new FormData(form).entries());
+const dateOnly=value=>value?String(value).slice(0,10):"—";
 
-function showLogin(message=""){
-  loginView.classList.remove("hidden");
-  dashboardView.classList.add("hidden");
-  loginMessage.textContent=message;
-}
-function showDashboard(user){
-  loginView.classList.add("hidden");
-  dashboardView.classList.remove("hidden");
-  document.getElementById("user-email").textContent=user.email||"Administrador";
-}
+function showLogin(message=""){loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
+function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";}
 function showSection(name){
-  const isHome=name==="inicio";
-  document.getElementById("section-inicio").classList.toggle("hidden",!isHome);
-  document.getElementById("section-placeholder").classList.toggle("hidden",isHome);
+  const sections=["inicio","eventos","comercial"];
+  sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
+  el("section-placeholder").classList.toggle("hidden",sections.includes(name));
   const labels={inicio:"Visão geral",eventos:"Eventos",comercial:"Comercial",estoque:"Estoque",financeiro:"Financeiro",equipe:"Equipe",relatorios:"Relatórios"};
-  document.getElementById("page-title").textContent=labels[name]||"Módulo";
-  document.getElementById("placeholder-title").textContent=labels[name]||"Módulo";
+  el("page-title").textContent=labels[name]||"Módulo";
+  el("placeholder-title").textContent=labels[name]||"Módulo";
   document.querySelectorAll(".nav-item").forEach(button=>button.classList.toggle("active",button.dataset.section===name));
+  if(name==="eventos")loadEvents();
+  if(name==="comercial")loadCommercial();
 }
-function formatDate(value){
-  if(!value)return "—";
-  const date=new Date(`${String(value).slice(0,10)}T00:00:00`);
-  return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("pt-BR").format(date);
-}
-function formatMonth(value){
-  if(!value)return "—";
-  const date=new Date(`${String(value).slice(0,10)}T12:00:00`);
-  return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","");
-}
+function formatDate(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T00:00:00");return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("pt-BR").format(date);}
+function formatMonth(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T12:00:00");return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","");}
+function cell(row,value){const td=document.createElement("td");td.textContent=safeText(value);row.append(td);return td;}
+function emptyRow(body,columns,message){body.replaceChildren();const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=columns;td.className="empty-state";td.textContent=message;tr.append(td);body.append(tr);}
+function setMessage(id,message){el(id).textContent=message||"";}
+function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?"Salvando…":label;}
+
 function renderMonthlyChart(rows){
-  const container=document.getElementById("monthly-chart");
-  container.replaceChildren();
-  if(!rows||!rows.length){
-    const empty=document.createElement("p");empty.className="empty-state";empty.textContent="Ainda não há períodos com dados para exibir.";container.append(empty);return;
-  }
+  const container=el("monthly-chart");container.replaceChildren();
+  if(!rows||!rows.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="Ainda não há períodos com dados para exibir.";container.append(empty);return;}
   const max=Math.max(1,...rows.flatMap(row=>[Number(row.valor_recebido)||0,Number(row.custo_total)||0]));
-  rows.slice().reverse().forEach(row=>{
-    const line=document.createElement("div");line.className="month-row";
-    const label=document.createElement("span");label.className="month-label";label.textContent=formatMonth(row.periodo);
-    const bars=document.createElement("div");bars.className="month-bars";
-    [["received",row.valor_recebido],["cost",row.custo_total]].forEach(([kind,value])=>{
-      const track=document.createElement("div");track.className="bar-track";track.title=money(value);
-      const fill=document.createElement("div");fill.className=`bar-fill ${kind}`;fill.style.width=`${Math.max(0,(Number(value)||0)/max*100)}%`;
-      track.append(fill);bars.append(track);
-    });
-    line.append(label,bars);container.append(line);
-  });
+  rows.slice().reverse().forEach(row=>{const line=document.createElement("div");line.className="month-row";const label=document.createElement("span");label.className="month-label";label.textContent=formatMonth(row.periodo);const bars=document.createElement("div");bars.className="month-bars";[["received",row.valor_recebido],["cost",row.custo_total]].forEach(([kind,value])=>{const track=document.createElement("div");track.className="bar-track";track.title=money(value);const fill=document.createElement("div");fill.className="bar-fill "+kind;fill.style.width=Math.max(0,(Number(value)||0)/max*100)+"%";track.append(fill);bars.append(track);});line.append(label,bars);container.append(line);});
 }
 function renderRecentEvents(rows){
-  const body=document.getElementById("recent-events");body.replaceChildren();
-  if(!rows||!rows.length){
-    const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=6;td.className="empty-state";td.textContent="Nenhum evento encontrado.";tr.append(td);body.append(tr);return;
-  }
-  rows.forEach(event=>{
-    const tr=document.createElement("tr");
-    const values=[safeText(event.nome_evento),formatDate(event.data_evento),number(event.quantidade_convidados),safeText(event.status),money(event.valor_recebido),money(event.lucro_operacional)];
-    values.forEach((value,index)=>{
-      const td=document.createElement("td");
-      if(index===3){const pill=document.createElement("span");pill.className="status-pill"+(["concluido","concluído"].includes(String(event.status||"").toLowerCase())?" done":"");pill.textContent=value;td.append(pill);}
-      else td.textContent=value;
-      tr.append(td);
-    });
-    body.append(tr);
-  });
+  const body=el("recent-events");if(!rows||!rows.length){emptyRow(body,6,"Nenhum evento encontrado.");return;}body.replaceChildren();
+  rows.forEach(event=>{const tr=document.createElement("tr");[safeText(event.nome_evento),formatDate(event.data_evento),number(event.quantidade_convidados),safeText(event.status),money(event.valor_recebido),money(event.lucro_operacional)].forEach((value,index)=>{const td=document.createElement("td");if(index===3){const pill=document.createElement("span");pill.className="status-pill"+(["concluido","concluído"].includes(String(event.status||"").toLowerCase())?" done":"");pill.textContent=value;td.append(pill);}else td.textContent=value;tr.append(td);});body.append(tr);});
 }
 async function loadDashboard(){
-  const client=window.usbarSupabase;
-  if(!client)return;
-  const refresh=document.getElementById("refresh-button");
-  refresh.disabled=true;refresh.textContent="Atualizando…";
-  dashboardMessage.textContent="Carregando indicadores…";
-  const [summary,monthly,events,commercial]=await Promise.all([
-    client.from("vw_dashboard_resumo_geral").select("*").limit(1).maybeSingle(),
-    client.from("vw_dashboard_mensal").select("periodo,valor_recebido,custo_total,lucro_operacional").order("periodo",{ascending:false}).limit(6),
-    client.from("vw_dashboard_eventos").select("evento_id,nome_evento,data_evento,status,quantidade_convidados,valor_recebido,lucro_operacional").order("data_evento",{ascending:false}).limit(6),
-    client.from("vw_dashboard_comercial_mensal").select("periodo,total_leads,leads_convertidos,total_orcamentos,taxa_conversao_percentual").order("periodo",{ascending:false}).limit(1)
-  ]);
-  refresh.disabled=false;refresh.textContent="Atualizar dados";
-  const failed=[summary,monthly,events,commercial].find(result=>result.error);
-  if(failed){
-    dashboardMessage.textContent="Não foi possível carregar todos os indicadores. Confira a configuração e as permissões das views no Supabase.";
-    console.error("Erro ao carregar dashboard:",failed.error);
-    return;
-  }
-  const data=summary.data||{};
-  document.getElementById("kpi-events").textContent=number(data.eventos_concluidos);
-  document.getElementById("kpi-people").textContent=number(data.pessoas_atendidas);
-  document.getElementById("kpi-received").textContent=money(data.valor_recebido);
-  document.getElementById("kpi-profit").textContent=money(data.lucro_operacional);
-  renderMonthlyChart(monthly.data||[]);
-  renderRecentEvents(events.data||[]);
-  const commercialData=(commercial.data||[])[0]||{};
-  document.getElementById("commercial-leads").textContent=number(commercialData.total_leads);
-  document.getElementById("commercial-converted").textContent=number(commercialData.leads_convertidos);
-  document.getElementById("commercial-quotes").textContent=number(commercialData.total_orcamentos);
-  document.getElementById("commercial-rate").textContent=percent(commercialData.taxa_conversao_percentual);
-  dashboardMessage.textContent="";
+  if(!client())return;const refresh=el("refresh-button");refresh.disabled=true;refresh.textContent="Atualizando…";dashboardMessage.textContent="Carregando indicadores…";
+  try{
+    const [summary,monthly,events,commercial]=await Promise.all([
+      client().from("vw_dashboard_resumo_geral").select("*").limit(1).maybeSingle(),
+      client().from("vw_dashboard_mensal").select("periodo,valor_recebido,custo_total,lucro_operacional").order("periodo",{ascending:false}).limit(6),
+      client().from("vw_dashboard_eventos").select("evento_id,nome_evento,data_evento,status,quantidade_convidados,valor_recebido,lucro_operacional").order("data_evento",{ascending:false}).limit(6),
+      client().from("vw_dashboard_comercial_mensal").select("periodo,total_leads,leads_convertidos,total_orcamentos,taxa_conversao_percentual").order("periodo",{ascending:false}).limit(1)
+    ]);
+    const failed=[summary,monthly,events,commercial].find(result=>result.error);if(failed)throw failed.error;
+    const data=summary.data||{};el("kpi-events").textContent=number(data.eventos_concluidos);el("kpi-people").textContent=number(data.pessoas_atendidas);el("kpi-received").textContent=money(data.valor_recebido);el("kpi-profit").textContent=money(data.lucro_operacional);
+    renderMonthlyChart(monthly.data||[]);renderRecentEvents(events.data||[]);
+    const c=(commercial.data||[])[0]||{};el("commercial-leads").textContent=number(c.total_leads);el("commercial-converted").textContent=number(c.leads_convertidos);el("commercial-quotes").textContent=number(c.total_orcamentos);el("commercial-rate").textContent=percent(c.taxa_conversao_percentual);dashboardMessage.textContent="";
+  }catch(error){dashboardMessage.textContent="Não foi possível carregar todos os indicadores. Confira a configuração e as permissões das views no Supabase.";console.error("Dashboard:",error);}
+  finally{refresh.disabled=false;refresh.textContent="Atualizar dados";}
 }
-async function checkSession(){
-  const client=window.usbarSupabase;
-  if(!client){showLogin("A configuração do Supabase ainda precisa ser preenchida.");return;}
-  const {data,error}=await client.auth.getSession();
-  if(error||!data.session){showLogin();return;}
-  const user=data.session.user;
-  if(user.id!==window.USBAR_ADMIN_ID){
-    await client.auth.signOut();
-    showLogin("Este usuário não está autorizado a acessar a Gestão.");
-    return;
-  }
-  showDashboard(user);
-  loadDashboard();
+
+async function loadEvents(){
+  const body=el("events-table");emptyRow(body,6,"Carregando eventos…");setMessage("events-message","");
+  const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
+  if(error){emptyRow(body,6,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
+  if(!data.length){emptyRow(body,6,"Nenhum evento cadastrado ainda.");return;}body.replaceChildren();
+  data.forEach(event=>{const tr=document.createElement("tr");cell(tr,event.nome_evento);cell(tr,event.clientes?.nome||"—");cell(tr,formatDate(event.data_evento));cell(tr,number(event.quantidade_convidados));const status=cell(tr,event.status);status.firstChild?.classList?.add("status-pill");cell(tr,money(event.valor_contratado));body.append(tr);});
 }
+
+function setCommercialTab(tab){
+  document.querySelectorAll(".subnav-button").forEach(button=>button.classList.toggle("active",button.dataset.commercialTab===tab));
+  ["leads","clientes","orcamentos"].forEach(key=>el("commercial-"+key+"-panel").classList.toggle("hidden",key!==tab));
+  if(tab==="leads")loadLeads();if(tab==="clientes")loadClients();if(tab==="orcamentos"){loadClients();loadQuotes();}
+}
+async function loadCommercial(){await Promise.all([loadLeads(),loadClients(),loadQuotes()]);}
+async function loadLeads(){
+  const body=el("leads-table");emptyRow(body,6,"Carregando contatos…");
+  const {data,error}=await client().from("leads").select("id,nome_contato,telefone,email,tipo_evento,data_evento,quantidade_convidados,status,cliente_id").order("criado_em",{ascending:false}).limit(100);
+  if(error){emptyRow(body,6,"Não foi possível carregar os leads.");setMessage("leads-message","Confira as permissões da tabela leads.");console.error("Leads:",error);return;}
+  if(!data.length){emptyRow(body,6,"Nenhum lead cadastrado. Use o formulário acima para começar.");return;}body.replaceChildren();
+  data.forEach(lead=>{const tr=document.createElement("tr");cell(tr,lead.nome_contato);cell(tr,lead.telefone);cell(tr,lead.tipo_evento);cell(tr,formatDate(lead.data_evento));cell(tr,lead.status);const action=cell(tr,"");if(lead.cliente_id||lead.status==="convertido"){action.textContent="Cliente criado";return;}const button=document.createElement("button");button.className="table-action";button.textContent="Converter em cliente";button.addEventListener("click",()=>convertLead(lead.id,button));action.append(button);body.append(tr);});
+}
+async function convertLead(id,button){
+  button.disabled=true;button.textContent="Convertendo…";
+  const {data,error}=await client().rpc("converter_lead_em_cliente",{p_lead_id:id});
+  if(error){button.disabled=false;button.textContent="Converter em cliente";setMessage("leads-message","Não foi possível converter. Confira a função e as permissões.");console.error("Conversão de lead:",error);return;}
+  setMessage("leads-message","Lead convertido em cliente com sucesso. Atualize a lista para conferir.");await Promise.all([loadLeads(),loadClients()]);
+}
+async function loadClients(){
+  const body=el("clients-table");const select=el("quote-client");if(!body)return;
+  const {data,error}=await client().from("clientes").select("id,nome,telefone,email,observacoes").order("nome",{ascending:true}).limit(500);
+  if(error){emptyRow(body,4,"Não foi possível carregar os clientes.");setMessage("clients-message","Confira as permissões da tabela clientes.");console.error("Clientes:",error);return;}
+  if(!data.length)emptyRow(body,4,"Ainda não há clientes cadastrados.");
+  else{body.replaceChildren();data.forEach(item=>{const tr=document.createElement("tr");cell(tr,item.nome);cell(tr,item.telefone);cell(tr,item.email);cell(tr,item.observacoes);body.append(tr);});}
+  if(select){const previous=select.value;select.replaceChildren();const option=document.createElement("option");option.value="";option.textContent=data.length?"Selecione um cliente":"Cadastre/converta um lead primeiro";select.append(option);data.forEach(item=>{const opt=document.createElement("option");opt.value=item.id;opt.textContent=item.nome;select.append(opt);});if(data.some(item=>item.id===previous))select.value=previous;}
+}
+async function loadQuotes(){
+  const body=el("quotes-table");if(!body)return;emptyRow(body,6,"Carregando orçamentos…");
+  const {data,error}=await client().from("orcamentos").select("id,nome_evento,tipo_evento,data_evento,valor_total,status,clientes(nome)").order("criado_em",{ascending:false}).limit(100);
+  if(error){emptyRow(body,6,"Não foi possível carregar os orçamentos.");setMessage("quotes-message","Confira as permissões da tabela orcamentos.");console.error("Orçamentos:",error);return;}
+  if(!data.length){emptyRow(body,6,"Nenhum orçamento cadastrado.");return;}body.replaceChildren();
+  data.forEach(quote=>{const tr=document.createElement("tr");cell(tr,quote.nome_evento);cell(tr,quote.clientes?.nome||"—");cell(tr,formatDate(quote.data_evento));cell(tr,money(quote.valor_total));cell(tr,quote.status);const action=cell(tr,"");if(quote.status==="aprovado"){action.textContent="Evento gerado";}else{const button=document.createElement("button");button.className="table-action";button.textContent="Aprovar e criar evento";button.addEventListener("click",()=>approveQuote(quote.id,button));action.append(button);}body.append(tr);});
+}
+async function approveQuote(id,button){
+  if(!window.confirm("Aprovar este orçamento e criar o evento correspondente? Esta ação altera os registros no sistema."))return;
+  button.disabled=true;button.textContent="Aprovando…";
+  const {data,error}=await client().rpc("aprovar_orcamento_e_criar_evento",{p_orcamento_id:id});
+  if(error){button.disabled=false;button.textContent="Aprovar e criar evento";setMessage("quotes-message","Não foi possível aprovar. Confira validade, dados do evento e permissões.");console.error("Aprovação:",error);return;}
+  setMessage("quotes-message","Orçamento aprovado. O evento foi criado ou já existia.");await Promise.all([loadQuotes(),loadEvents()]);
+}
+
+el("lead-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget;const values=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar lead");setMessage("lead-form-message","");
+  const payload={nome_contato:values.nome_contato.trim(),telefone:values.telefone.trim()||null,email:values.email.trim()||null,tipo_evento:values.tipo_evento.trim()||null,data_evento:values.data_evento||null,quantidade_convidados:values.quantidade_convidados?Number(values.quantidade_convidados):null,origem:values.origem.trim()||"US Bar",observacoes:values.observacoes.trim()||null};
+  const {error}=await client().from("leads").insert(payload);
+  setBusy(button,false,"Salvar lead");
+  if(error){setMessage("lead-form-message","Não foi possível salvar o lead. Revise os campos e permissões.");console.error("Salvar lead:",error);return;}
+  form.reset();form.elements.origem.value="US Bar Experience";setMessage("lead-form-message","Lead salvo.");await loadLeads();
+});
+el("quote-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Criar orçamento");setMessage("quote-form-message","");
+  const quotePayload={cliente_id:v.cliente_id,nome_evento:v.nome_evento.trim(),tipo_evento:v.tipo_evento.trim()||null,data_evento:v.data_evento,quantidade_convidados:Number(v.quantidade_convidados),duracao_horas:v.duracao_horas?Number(v.duracao_horas):4,validade:v.validade||null,observacoes:v.observacoes.trim()||null,status:"em_elaboracao"};
+  const created=await client().from("orcamentos").insert(quotePayload).select("id").single();
+  if(created.error){setBusy(button,false,"Criar orçamento");setMessage("quote-form-message","Não foi possível criar o orçamento. Revise os dados.");console.error("Criar orçamento:",created.error);return;}
+  const itemPayload={orcamento_id:created.data.id,descricao:v.descricao_item.trim(),quantidade:Number(v.quantidade_item),valor_unitario:Number(v.valor_unitario),valor_total:Number(v.quantidade_item)*Number(v.valor_unitario)};
+  const item=await client().from("itens_orcamento").insert(itemPayload);
+  setBusy(button,false,"Criar orçamento");
+  if(item.error){setMessage("quote-form-message","O orçamento foi criado, mas o item não foi salvo. Não envie novamente; revise o orçamento antes de continuar.");console.error("Item do orçamento:",item.error);await loadQuotes();return;}
+  form.reset();setMessage("quote-form-message","Orçamento criado e total calculado pelo banco.");await loadQuotes();
+});
+document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListener("click",()=>setCommercialTab(button.dataset.commercialTab)));
+el("commercial-refresh").addEventListener("click",loadCommercial);
+el("events-refresh").addEventListener("click",loadEvents);
+el("refresh-button").addEventListener("click",loadDashboard);
+el("logout-button").addEventListener("click",async()=>{if(client())await client().auth.signOut();showLogin("Sessão encerrada.");});
+document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
 loginForm.addEventListener("submit",async event=>{
-  event.preventDefault();
-  const client=window.usbarSupabase;
-  if(!client){showLogin("Configure a chave publishable/anon do Supabase antes de entrar.");return;}
-  const button=loginForm.querySelector("button[type=submit]");
-  button.disabled=true;button.textContent="Entrando…";
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const {data,error}=await client.auth.signInWithPassword({email,password});
+  event.preventDefault();if(!client()){showLogin("Configure a chave publishable/anon do Supabase antes de entrar.");return;}
+  const button=loginForm.querySelector("button[type=submit]");button.disabled=true;button.textContent="Entrando…";
+  const email=el("email").value.trim(),password=el("password").value;const {data,error}=await client().auth.signInWithPassword({email,password});
   button.disabled=false;button.textContent="Entrar";
   if(error){showLogin("Não foi possível entrar. Confira e-mail e senha.");return;}
-  if(data.user.id!==window.USBAR_ADMIN_ID){
-    await client.auth.signOut();
-    showLogin("Acesso não autorizado.");
-    return;
-  }
+  if(data.user.id!==window.USBAR_ADMIN_ID){await client().auth.signOut();showLogin("Acesso não autorizado.");return;}
   showDashboard(data.user);loadDashboard();
 });
-document.getElementById("logout-button").addEventListener("click",async()=>{
-  if(window.usbarSupabase)await window.usbarSupabase.auth.signOut();
-  showLogin("Sessão encerrada.");
-});
-document.getElementById("refresh-button").addEventListener("click",loadDashboard);
-document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
+async function checkSession(){
+  if(!client()){showLogin("A configuração do Supabase ainda precisa ser preenchida.");return;}
+  const {data,error}=await client().auth.getSession();if(error||!data.session){showLogin();return;}
+  if(data.session.user.id!==window.USBAR_ADMIN_ID){await client().auth.signOut();showLogin("Este usuário não está autorizado a acessar a Gestão.");return;}
+  showDashboard(data.session.user);loadDashboard();
+}
 checkSession();
