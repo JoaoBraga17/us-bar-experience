@@ -92,10 +92,10 @@ Como a RPC pode ser chamada pela role `anon`, um visitante ou script automatizad
 
 **Ação necessária antes de abrir amplamente o site:** escolher proteção antiabuso adequada (por exemplo, CAPTCHA validado no servidor e rate limit por IP/origem numa camada confiável). Não confiar em bloqueio JavaScript no navegador, pois pode ser contornado. Evitar armazenar IP bruto sem necessidade e definir retenção mínima, considerando LGPD.
 
-### Risco — botão pode permanecer desabilitado após exceção
-O frontend desabilita o botão antes do `await rpc(...)` e reabilita depois. Se a chamada lançar exceção inesperada, a linha de reabilitação não será executada.
+### Tratamento do botão após falha — corrigido no frontend
+O envio do formulário público foi atualizado para usar `try/catch/finally`. O botão é reabilitado mesmo quando a RPC lança uma exceção inesperada, e o visitante recebe uma mensagem genérica sem detalhes internos do banco.
 
-**Correção necessária:** envolver o envio em `try/catch/finally`, reabilitando o botão sempre e exibindo mensagem neutra ao visitante. Não exibir detalhes internos do banco.
+**Validação:** a alteração passou pelo workflow automatizado de sintaxe e verificações estáticas no commit `2c43c2106a9cd7293228e7db34b3050cf888d7b2`. Ainda é necessário testar o envio real no projeto Supabase descartável.
 
 ### Regras adicionais a validar
 - Definir política para datas passadas, futuras e limites de convidados coerentes com a operação.
@@ -104,3 +104,22 @@ O frontend desabilita o botão antes do `await rpc(...)` e reabilita depois. Se 
 - Considerar idempotência/controle de duplicidade para duplo clique e reenvio, sem bloquear contatos legítimos.
 
 **Status:** achados documentados. Nenhum CAPTCHA, serviço externo, migration ou alteração de banco foi aplicado.
+
+
+## Verificações estáticas adicionais — dezembro de 2026
+
+O workflow da branch `desenvolvimento-us-bar-gestao` foi ampliado para verificar automaticamente:
+
+- IDs HTML duplicados.
+- Referências estáticas do JavaScript a IDs que não existem no HTML.
+- Uso de atribuição a `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval` e `new Function` no JavaScript da Gestão.
+- Configuração das chaves usadas pelos dois frontends: rejeita chave `sb_secret_`, JWT com papel `service_role`, formato inesperado e placeholder não configurado. Aceita chave `sb_publishable_` ou JWT legado com papel `anon`.
+
+Na inspeção estática atual:
+- Não foram encontradas atribuições a `innerHTML`, chamadas a `insertAdjacentHTML`, `document.write`, `eval` ou `new Function` em `gestao/js/app.js`.
+- Não foram encontrados atributos HTML de eventos inline no documento da Gestão.
+- As duas configurações frontend analisadas usam o formato de chave publicável do Supabase; nenhum valor de chave é reproduzido neste documento.
+- O workflow do commit `c8cca5c250136d1259fdd22a20da634238f6ff0b` concluiu com sucesso.
+
+### Limites
+Essas verificações são guardrails estáticos, não um teste de invasão nem uma garantia de segurança do banco. Não substituem a auditoria de RLS/grants/funções no projeto descartável, testes com usuário não autorizado, nem a validação real do fluxo Experience. Nenhuma chave, política, permissão ou dado do Supabase foi alterado nesta etapa.
