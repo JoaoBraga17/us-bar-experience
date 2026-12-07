@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <meta name="robots" content="noindex, nofollow">
+  <title>US Bar Gestão</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section id="login-view" class="login-view">
+      <div class="brand-mark">US<span>BAR</span></div>
+      <p class="eyebrow">CONTROLE INTERNO</p>
+      <h1>US Bar <span>Gestão</span></h1>
+      <p class="muted">Acesse seu ambiente administrativo.</p>
+      <form id="login-form" class="login-card">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" placeholder="seu@email.com" required>
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+        <button type="submit" class="primary-button">Entrar</button>
+        <p id="login-message" class="message" role="status"></p>
+      </form>
+      <p class="security-note">Acesso restrito ao administrador autorizado.</p>
+    </section>
+
+    <section id="dashboard-view" class="dashboard-view hidden">
+      <aside class="sidebar">
+        <div class="brand-mark">US<span>BAR</span></div>
+        <p class="eyebrow">GESTÃO</p>
+        <nav class="main-nav" aria-label="Navegação principal">
+          <button class="nav-item active" data-section="inicio">Visão geral</button>
+          <button class="nav-item" data-section="eventos">Eventos</button>
+          <button class="nav-item" data-section="comercial">Comercial</button>
+          <button class="nav-item" data-section="estoque">Estoque</button>
+          <button class="nav-item" data-section="financeiro">Financeiro</button>
+          <button class="nav-item" data-section="equipe">Equipe</button>
+          <button class="nav-item" data-section="relatorios">Relatórios</button>
+        </nav>
+        <div class="sidebar-footer">
+          <span id="user-email" class="muted small"></span>
+          <button id="logout-button" class="logout-button">Sair</button>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">US BAR EXPERIENCE • ADMINISTRAÇÃO</p>
+            <h1 id="page-title">Visão geral</h1>
+          </div>
+          <span class="access-label">AMBIENTE RESTRITO</span>
+        </header>
+        <section id="section-inicio" class="content-section">
+          <div class="welcome-row">
+            <div><h2>Resumo da operação</h2><p class="muted">Indicadores consolidados do negócio.</p></div>
+            <button id="refresh-button" class="secondary-button">Atualizar dados</button>
+          </div>
+          <div class="kpi-grid">
+            <article class="kpi-card"><span>Eventos realizados</span><strong id="kpi-events">—</strong><small>Eventos concluídos</small></article>
+            <article class="kpi-card"><span>Pessoas atendidas</span><strong id="kpi-people">—</strong><small>Convidados em eventos concluídos</small></article>
+            <article class="kpi-card"><span>Valor recebido</span><strong id="kpi-received">—</strong><small>Pagamentos registrados como pagos</small></article>
+            <article class="kpi-card"><span>Lucro operacional</span><strong id="kpi-profit">—</strong><small>Recebimentos menos custos</small></article>
+          </div>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Próximos módulos</h2><p class="muted">A estrutura será liberada por etapas.</p></div></div>
+            <div class="module-grid">
+              <div class="module-tile"><span class="module-icon">01</span><div><strong>Eventos</strong><p>Agenda, dados e fechamento.</p></div></div>
+              <div class="module-tile"><span class="module-icon">02</span><div><strong>Comercial</strong><p>Leads, clientes e orçamentos.</p></div></div>
+              <div class="module-tile"><span class="module-icon">03</span><div><strong>Estoque</strong><p>Produtos, compras e consumo.</p></div></div>
+              <div class="module-tile"><span class="module-icon">04</span><div><strong>Financeiro</strong><p>Receitas, custos e pagamentos.</p></div></div>
+            </div>
+          </article>
+          <p id="dashboard-message" class="message" role="status"></p>
+        </section>
+        <section id="section-placeholder" class="content-section hidden">
+          <article class="panel placeholder-panel"><p class="eyebrow">MÓDULO EM CONSTRUÇÃO</p><h2 id="placeholder-title">Em breve</h2><p class="muted">Esta área será implementada na próxima etapa da US Bar Gestão.</p></article>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
