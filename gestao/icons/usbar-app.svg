@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="92" fill="#11110f"/>
+  <rect x="24" y="24" width="464" height="464" rx="72" fill="none" stroke="#c5a45a" stroke-width="8"/>
+  <text x="256" y="245" text-anchor="middle" fill="#c5a45a" font-family="Georgia,serif" font-size="178" letter-spacing="8">US</text>
+  <path d="M112 290H400" stroke="#c5a45a" stroke-width="5"/>
+  <text x="256" y="365" text-anchor="middle" fill="#eee8dc" font-family="Arial,sans-serif" font-size="58" letter-spacing="18">BAR</text>
+</svg>
