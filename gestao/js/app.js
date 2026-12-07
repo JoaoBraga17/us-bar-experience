@@ -139,10 +139,52 @@ async function showEventDetails(eventId){
     ["Margem operacional",percent(data.margem_percentual)]
   ].forEach((metric,index)=>addDetailMetric(content,metric[0],metric[1],index===12));
 }
-async function loadEvents(){
+async let eventsCalendarRows=[];
+let eventsCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const calendarWeekdays=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function renderEventsCalendar(){
+  const grid=el("events-calendar"),label=el("calendar-month-label");
+  if(!grid||!label)return;
+  label.textContent=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(eventsCalendarMonth);
+  grid.replaceChildren();
+  calendarWeekdays.forEach(day=>{
+    const heading=document.createElement("div");heading.className="calendar-weekday";heading.textContent=day;heading.setAttribute("role","columnheader");grid.append(heading);
+  });
+  const firstDay=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth(),1);
+  const start=new Date(firstDay);start.setDate(firstDay.getDate()-firstDay.getDay());
+  const today=new Date();today.setHours(0,0,0,0);
+  const eventsByDate=new Map();
+  eventsCalendarRows.forEach(event=>{
+    if(!event.data_evento)return;
+    const key=String(event.data_evento).slice(0,10);
+    if(!eventsByDate.has(key))eventsByDate.set(key,[]);
+    eventsByDate.get(key).push(event);
+  });
+  for(let i=0;i<42;i++){
+    const date=new Date(start);date.setDate(start.getDate()+i);
+    const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+    const dayEvents=eventsByDate.get(key)||[];
+    const cellEl=document.createElement("div");cellEl.className="calendar-day";cellEl.setAttribute("role","gridcell");
+    if(date.getMonth()!==eventsCalendarMonth.getMonth())cellEl.classList.add("outside-month");
+    if(date.getTime()===today.getTime())cellEl.classList.add("today");
+    const numberEl=document.createElement("span");numberEl.className="calendar-day-number";numberEl.textContent=String(date.getDate());cellEl.append(numberEl);
+    if(dayEvents.length){
+      cellEl.classList.add("has-events");
+      const count=document.createElement("span");count.className="calendar-event-count";count.textContent=dayEvents.length===1?"1 evento":dayEvents.length+" eventos";cellEl.append(count);
+      dayEvents.slice(0,2).forEach(event=>{
+        const name=document.createElement("span");name.className="calendar-event-name";name.textContent=event.nome_evento;name.title=event.nome_evento;cellEl.append(name);
+      });
+      if(dayEvents.length>2){const more=document.createElement("span");more.className="calendar-more";more.textContent="+"+(dayEvents.length-2)+" outros";cellEl.append(more);}
+      cellEl.title=dayEvents.map(event=>event.nome_evento).join(" • ");
+    }
+    grid.append(cellEl);
+  }
+}
+function loadEvents(){
   const body=el("events-table");emptyRow(body,7,"Carregando eventos…");setMessage("events-message","");
   const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
   if(error){emptyRow(body,7,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
+  eventsCalendarRows=data||[];renderEventsCalendar();
   if(!data.length){emptyRow(body,7,"Nenhum evento cadastrado ainda.");return;}body.replaceChildren();
   data.forEach(event=>{const tr=document.createElement("tr");cell(tr,event.nome_evento);cell(tr,event.clientes?.nome||"—");cell(tr,formatDate(event.data_evento));cell(tr,number(event.quantidade_convidados));const status=cell(tr,event.status);status.firstChild?.classList?.add("status-pill");cell(tr,money(event.valor_contratado));const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Ver detalhes";button.addEventListener("click",()=>showEventDetails(event.id));action.append(button);body.append(tr);});
 }
@@ -559,6 +601,9 @@ el("quote-form").addEventListener("submit",async event=>{
 document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListener("click",()=>setCommercialTab(button.dataset.commercialTab)));
 el("commercial-refresh").addEventListener("click",loadCommercial);
 el("events-refresh").addEventListener("click",loadEvents);
+el("calendar-prev").addEventListener("click",()=>{eventsCalendarMonth=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth()-1,1);renderEventsCalendar();});
+el("calendar-next").addEventListener("click",()=>{eventsCalendarMonth=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth()+1,1);renderEventsCalendar();});
+el("calendar-today").addEventListener("click",()=>{eventsCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderEventsCalendar();});
 el("event-detail-close").addEventListener("click",()=>el("event-detail-panel").classList.add("hidden"));
 el("lead-detail-close").addEventListener("click",()=>el("lead-detail-panel").classList.add("hidden"));
 el("quote-detail-close").addEventListener("click",()=>el("quote-detail-panel").classList.add("hidden"));
