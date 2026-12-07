@@ -1,0 +1,33 @@
+name: Validar JavaScript da US Bar
+
+on:
+  push:
+    branches:
+      - desenvolvimento-us-bar-gestao
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-sintaxe:
+    name: Verificar sintaxe dos arquivos JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar scripts
+        run: |
+          node --check gestao/js/app.js
+          node --check gestao/js/supabase.js
+          node --check js/app.js
+          node --check js/drinks.js
+          node --check js/supabase-public.js
