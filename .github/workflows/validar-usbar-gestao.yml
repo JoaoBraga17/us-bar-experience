@@ -31,3 +31,4 @@ jobs:
           node --check js/app.js
           node --check js/drinks.js
           node --check js/supabase-public.js
+          node gestao/scripts/validar-html-ids.mjs
