@@ -190,3 +190,27 @@ Diretriz:
 ## 13. Situação desta auditoria
 
 Esta etapa foi somente leitura no repositório. Não houve alteração em `app.js`, SQL, RLS, funções ou dados do Supabase. A contagem dos formulários descreve o código da branch consultada e deve ser repetida após futuras alterações.
+
+
+## 14. Resiliência do acesso e inspeção de renderização — 07/12/2026
+
+Foi reforçado o fluxo de autenticação em `gestao/js/app.js`:
+- O envio do login agora trata exceções inesperadas com `try/catch`.
+- O botão de login é restaurado em `finally`, inclusive quando ocorre falha de rede.
+- A verificação da sessão existente também trata exceções e apresenta mensagem compreensível, sem deixar a inicialização falhar silenciosamente.
+- O fluxo mantém a verificação do identificador do administrador no frontend; essa verificação é apenas uma barreira de interface e não substitui RLS/RPC no banco.
+
+Inspeção estática adicional do arquivo:
+- Nenhuma atribuição a `innerHTML` ou `outerHTML` foi encontrada.
+- Nenhuma chamada a `eval()` ou `document.write()` foi encontrada.
+- A renderização de valores dinâmicos inspecionada utiliza principalmente `textContent` e criação explícita de elementos DOM, reduzindo o risco de interpretar conteúdo de clientes/leads como HTML executável.
+- A varredura não substitui teste dinâmico de XSS nem auditoria de todos os caminhos de dados.
+
+Validação automatizada:
+- Commit: `19c12138625bc388a437577f0803e5c408e4f5a9`.
+- GitHub Actions, execução 27: concluída com sucesso.
+- Job de sintaxe dos arquivos JavaScript: sucesso.
+
+Limites:
+- Os 11 formulários de cadastro/lançamento continuam precisando de padronização de `try/catch/finally`; não foi feita uma alteração ampla sem homologação porque os fluxos críticos possuem riscos de gravação parcial e resultado incerto.
+- Não houve execução de operações no Supabase nem teste real de autenticação nesta etapa.
