@@ -108,12 +108,27 @@ function setCommercialTab(tab){
   if(tab==="leads")loadLeads();if(tab==="clientes")loadClients();if(tab==="orcamentos"){loadClients();loadQuotes();}
 }
 async function loadCommercial(){await Promise.all([loadLeads(),loadClients(),loadQuotes()]);}
+function showRecordDetails(panelId,titleId,contentId,title,fields){
+  const panel=el(panelId),content=el(contentId);el(titleId).textContent=safeText(title);content.replaceChildren();
+  fields.forEach(([label,value])=>{const item=document.createElement("div");item.className="record-detail-item";const name=document.createElement("span");name.textContent=label;const detail=document.createElement("strong");detail.textContent=safeText(value);item.append(name,detail);content.append(item);});
+  panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showLeadDetails(lead){
+  showRecordDetails("lead-detail-panel","lead-detail-title","lead-detail-content",lead.nome_contato,[
+    ["Telefone",lead.telefone],["E-mail",lead.email],["Tipo de evento",lead.tipo_evento],["Data prevista",formatDate(lead.data_evento)],["Convidados",lead.quantidade_convidados?number(lead.quantidade_convidados):"Não informado"],["Status",lead.status],["Origem",lead.origem],["Cliente vinculado",lead.cliente_id?"Sim":"Não"],["Recebido em",lead.criado_em?new Date(lead.criado_em).toLocaleString("pt-BR"):"—"],["Convertido em",lead.convertido_em?new Date(lead.convertido_em).toLocaleString("pt-BR"):"—"],["Observações",lead.observacoes]
+  ]);
+}
+function showQuoteDetails(quote){
+  showRecordDetails("quote-detail-panel","quote-detail-title","quote-detail-content",quote.nome_evento,[
+    ["Cliente",quote.clientes?.nome],["Tipo de evento",quote.tipo_evento],["Data prevista",formatDate(quote.data_evento)],["Convidados",number(quote.quantidade_convidados)],["Duração",quote.duracao_horas?String(quote.duracao_horas)+" horas":"—"],["Valor total",money(quote.valor_total)],["Status",quote.status],["Validade",formatDate(quote.validade)],["Enviado em",quote.enviado_em?new Date(quote.enviado_em).toLocaleString("pt-BR"):"—"],["Aprovado em",quote.aprovado_em?new Date(quote.aprovado_em).toLocaleString("pt-BR"):"—"],["Recusado em",quote.recusado_em?new Date(quote.recusado_em).toLocaleString("pt-BR"):"—"],["Lead relacionado",quote.lead_id?"Sim":"Não"],["Observações",quote.observacoes]
+  ]);
+}
 async function loadLeads(){
-  const body=el("leads-table");emptyRow(body,6,"Carregando contatos…");
-  const {data,error}=await client().from("leads").select("id,nome_contato,telefone,email,tipo_evento,data_evento,quantidade_convidados,status,cliente_id").order("criado_em",{ascending:false}).limit(100);
+  const body=el("leads-table");emptyRow(body,6,"Carregando contatos…");setMessage("leads-message","");
+  const {data,error}=await client().from("leads").select("id,nome_contato,telefone,email,tipo_evento,data_evento,quantidade_convidados,status,cliente_id,origem,observacoes,criado_em,convertido_em").order("criado_em",{ascending:false}).limit(100);
   if(error){emptyRow(body,6,"Não foi possível carregar os leads.");setMessage("leads-message","Confira as permissões da tabela leads.");console.error("Leads:",error);return;}
   if(!data.length){emptyRow(body,6,"Nenhum lead cadastrado. Use o formulário acima para começar.");populateLeadOptions([]);return;}body.replaceChildren();
-  data.forEach(lead=>{const tr=document.createElement("tr");cell(tr,lead.nome_contato);cell(tr,lead.telefone);cell(tr,lead.tipo_evento);cell(tr,formatDate(lead.data_evento));cell(tr,lead.status);cell(tr,lead.cliente_id?"Cliente vinculado":"Aguardando orçamento");body.append(tr);});populateLeadOptions(data);
+  data.forEach(lead=>{const tr=document.createElement("tr");cell(tr,lead.nome_contato);cell(tr,lead.telefone);cell(tr,lead.tipo_evento);cell(tr,formatDate(lead.data_evento));cell(tr,lead.status);const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Ver histórico";button.addEventListener("click",()=>showLeadDetails(lead));action.append(button);body.append(tr);});populateLeadOptions(data);
 }
 async function loadClients(){
   const body=el("clients-table");const select=el("quote-client");if(!body)return;
@@ -125,11 +140,11 @@ async function loadClients(){
 }
 function populateLeadOptions(leads){const select=el("quote-lead");if(!select)return;const previous=select.value;select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Nenhum lead vinculado";select.append(first);leads.filter(lead=>lead.status!=="convertido").forEach(lead=>{const option=document.createElement("option");option.value=lead.id;option.textContent=lead.nome_contato+" — "+(lead.tipo_evento||"Evento não informado");select.append(option);});if(leads.some(lead=>lead.id===previous))select.value=previous;}
 async function loadQuotes(){
-  const body=el("quotes-table");if(!body)return;emptyRow(body,6,"Carregando orçamentos…");
-  const {data,error}=await client().from("orcamentos").select("id,nome_evento,tipo_evento,data_evento,valor_total,status,clientes(nome)").order("criado_em",{ascending:false}).limit(100);
+  const body=el("quotes-table");if(!body)return;emptyRow(body,6,"Carregando orçamentos…");setMessage("quotes-message","");
+  const {data,error}=await client().from("orcamentos").select("id,lead_id,nome_evento,tipo_evento,data_evento,quantidade_convidados,duracao_horas,validade,valor_total,status,observacoes,enviado_em,aprovado_em,recusado_em,clientes(nome)").order("criado_em",{ascending:false}).limit(100);
   if(error){emptyRow(body,6,"Não foi possível carregar os orçamentos.");setMessage("quotes-message","Confira as permissões da tabela orcamentos.");console.error("Orçamentos:",error);return;}
   if(!data.length){emptyRow(body,6,"Nenhum orçamento cadastrado.");return;}body.replaceChildren();
-  data.forEach(quote=>{const tr=document.createElement("tr");cell(tr,quote.nome_evento);cell(tr,quote.clientes?.nome||"—");cell(tr,formatDate(quote.data_evento));cell(tr,money(quote.valor_total));cell(tr,quote.status);const action=cell(tr,"");if(quote.status==="aprovado"){action.textContent="Evento gerado";}else{const button=document.createElement("button");button.className="table-action";button.textContent="Aprovar e criar evento";button.addEventListener("click",()=>approveQuote(quote.id,button));action.append(button);}body.append(tr);});
+  data.forEach(quote=>{const tr=document.createElement("tr");cell(tr,quote.nome_evento);cell(tr,quote.clientes?.nome||"—");cell(tr,formatDate(quote.data_evento));cell(tr,money(quote.valor_total));cell(tr,quote.status);const action=cell(tr,"");const details=document.createElement("button");details.type="button";details.className="table-action";details.textContent="Ver histórico";details.addEventListener("click",()=>showQuoteDetails(quote));action.append(details);if(quote.status!=="aprovado"){const approve=document.createElement("button");approve.type="button";approve.className="table-action";approve.textContent="Aprovar e criar evento";approve.addEventListener("click",()=>approveQuote(quote.id,approve));action.append(document.createTextNode(" "),approve);}else{action.append(document.createTextNode(" Evento gerado"));}body.append(tr);});
 }
 async function approveQuote(id,button){
   if(!window.confirm("Aprovar este orçamento e criar o evento correspondente? Esta ação altera os registros no sistema."))return;
@@ -164,6 +179,8 @@ document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListe
 el("commercial-refresh").addEventListener("click",loadCommercial);
 el("events-refresh").addEventListener("click",loadEvents);
 el("event-detail-close").addEventListener("click",()=>el("event-detail-panel").classList.add("hidden"));
+el("lead-detail-close").addEventListener("click",()=>el("lead-detail-panel").classList.add("hidden"));
+el("quote-detail-close").addEventListener("click",()=>el("quote-detail-panel").classList.add("hidden"));
 el("refresh-button").addEventListener("click",loadDashboard);
 el("logout-button").addEventListener("click",async()=>{if(client())await client().auth.signOut();showLogin("Sessão encerrada.");});
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
