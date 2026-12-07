@@ -93,3 +93,54 @@ Pontos para revisar:
 - Nenhuma consulta ou alteração foi executada no banco.
 - Nenhum arquivo de aplicação foi alterado.
 - Os riscos descritos são inferidos do fluxo do frontend; constraints, triggers, RPCs e políticas podem mitigar parte deles. A auditoria do schema e os testes no projeto descartável são necessários antes de implementar correções.
+
+
+## 7. Compra: limite atual de um produto por registro — prioridade alta
+
+A tela atual de compra apresenta um único seletor de produto, quantidade e valor unitário. O frontend calcula `valor_total = quantidade × valor_unitario`, cria o cabeçalho em `compras` e insere exatamente uma linha em `itens_compra`.
+
+Impacto:
+- Uma nota fiscal/cupom com vários produtos não pode ser lançada integralmente em uma única compra pela interface atual.
+- Registrar cada produto como uma compra separada fragmentaria a nota, dificultaria a conferência do total e poderia duplicar fornecedor/número da nota.
+- O schema já possui relação de um cabeçalho de compra com itens por `itens_compra.compra_id`; a interface deve evoluir para uma lista dinâmica de itens, sem presumir que cada nota contém apenas um produto.
+
+Correção recomendada:
+- Permitir adicionar/remover várias linhas de produto, cada uma com quantidade e valor unitário.
+- Calcular o subtotal por linha e o total geral no navegador apenas para prévia; recalcular e validar tudo no banco.
+- Criar a compra e todos os itens em uma única RPC transacional.
+- Na conferência, comparar o total dos itens com o total informado no documento e exigir confirmação quando houver divergência.
+- Preservar o fluxo atual de confirmação separado, que só movimenta estoque depois da revisão humana.
+
+## 8. Pagamentos parcelados — regra atual e validações pendentes
+
+A tela permite marcar um recebimento como avulso ou parcela e informar número/total de parcelas. O frontend valida que os números sejam inteiros positivos e que a parcela não ultrapasse o total.
+
+Limites:
+- O código registra uma única linha em `pagamentos` por envio; não gera automaticamente todas as parcelas.
+- A validação no navegador não substitui constraints no banco. A auditoria ainda precisa confirmar se há CHECK/UNIQUE para modalidade, número e total de parcelas.
+- O fluxo registra a previsão como `pendente`; o recebimento efetivo é tratado em outra ação.
+
+Decisão técnica recomendada:
+- Manter explícito que “parcelado” identifica uma parcela individual, até que a US Bar decida se deseja geração automática do cronograma completo.
+- No banco de testes, validar duplicidade de número de parcela por referência/evento, limites positivos e coerência entre número e total.
+- Não criar regra de geração automática sem decisão funcional.
+
+## 9. Tratamento de falhas assíncronas
+
+Os formulários principais usam `setBusy` antes e depois das chamadas Supabase, mas em vários fluxos a liberação do botão depende de a Promise resolver normalmente. Uma exceção inesperada pode interromper a função antes de restaurar o botão.
+
+Correção recomendada:
+- Envolver operações críticas em `try/catch/finally`, restaurando sempre o botão no `finally`.
+- Preservar mensagens específicas e registrar detalhes técnicos apenas no console.
+- Não fazer retry automático de operações de escrita: em caso de timeout, o resultado pode ser incerto e repetir pode duplicar registros. Antes de permitir nova tentativa, consultar se a operação anterior foi concluída ou usar chave de idempotência no servidor.
+
+## 10. Escopo da próxima implementação
+
+Antes de escrever migrations:
+1. Obter o schema completo de `compras`, `itens_compra`, `orcamentos`, `itens_orcamento` e `pagamentos`, incluindo constraints, triggers, índices e definições das funções relacionadas.
+2. Confirmar as políticas RLS completas dessas tabelas.
+3. Importar o schema no projeto Supabase descartável e executar as auditorias.
+4. Desenhar as RPCs transacionais usando os tipos e nomes reais, sem adivinhar colunas.
+5. Testar rollback induzido (item inválido), repetição, concorrência e tentativa por usuário não autorizado.
+
+Nenhuma migration foi criada ou executada nesta etapa.
