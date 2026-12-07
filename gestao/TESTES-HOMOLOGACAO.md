@@ -63,6 +63,8 @@ Este roteiro deve ser executado **somente no projeto Supabase descartável de te
 - Registrar despesa vinculada a evento e despesa geral.
 - Conferir totais, valores pendentes, atrasados e resultado por evento.
 - Validar a regra de margem financeira com exemplos fictícios.
+- Registrar pagamento de equipe e recebimento em horários próximos da meia-noite; confirmar que a data gravada corresponde ao dia civil de São Paulo.
+- Conferir que a data exibida no resumo financeiro usa o mesmo fuso operacional.
 
 ### 6. Equipe
 - Cadastrar freelancer fictício.
