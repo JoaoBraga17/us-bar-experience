@@ -91,7 +91,8 @@
                 <label>Tipo de evento<input name="tipo_evento" maxlength="100" placeholder="Casamento, aniversário..."></label>
                 <label>Data do evento<input name="data_evento" type="date"></label>
                 <label>Quantidade de convidados<input name="quantidade_convidados" type="number" min="1" step="1" placeholder="Ex.: 100"></label>
-                <label>Origem<input name="origem" maxlength="100" value="US Bar Experience"></label>
+                <label>Origem do contato<select name="origem" id="lead-origin" required><option value="US Bar Experience">US Bar Experience</option><option value="Indicação">Indicação</option><option value="WhatsApp">WhatsApp</option><option value="Instagram">Instagram</option><option value="Cliente antigo">Cliente antigo</option><option value="Outro">Outro</option></select></label>
+                <label id="indicated-by-field" class="hidden">Quem indicou?<input name="indicado_por" maxlength="160" placeholder="Nome de quem fez a indicação"></label>
                 <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000" placeholder="Detalhes importantes do primeiro contato"></textarea></label>
                 <div class="form-actions"><button class="primary-button" type="submit">Salvar lead</button><span id="lead-form-message" class="message" role="status"></span></div>
               </form>
