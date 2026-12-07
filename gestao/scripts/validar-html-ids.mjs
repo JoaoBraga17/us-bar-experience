@@ -15,4 +15,4 @@ if (duplicates.length || missing.length) {
   process.exit(1);
 }
 
-console.log(\`Validação concluída: \${idSet.size} IDs únicos no HTML; \${new Set(references).size} referências estáticas conferidas.\`);
+console.log("Validação concluída: " + idSet.size + " IDs únicos no HTML; " + new Set(references).size + " referências estáticas conferidas.");
