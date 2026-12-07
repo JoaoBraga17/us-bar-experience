@@ -246,7 +246,14 @@ async function approveQuote(id,button){
 const financeTabs=["resumo","recebimentos","despesas","resultados"];
 let financeEvents=[];
 function setFinanceTab(tab){
-  const teamTabs=["colaboradores","eventos","historico"];
+  document.querySelectorAll("[data-finance-tab]").forEach(button=>button.classList.toggle("active",button.dataset.financeTab===tab));
+  financeTabs.forEach(key=>el("finance-"+key+"-panel").classList.toggle("hidden",key!==tab));
+  if(tab==="resumo")loadFinanceSummary();
+  if(tab==="recebimentos")loadPayments();
+  if(tab==="despesas")loadExpenses();
+  if(tab==="resultados")loadFinanceResults();
+}
+const teamTabs=["colaboradores","eventos","historico"];
 let teamCollaborators=[];
 function setTeamTab(tab){
   document.querySelectorAll(".team-subnav-button").forEach(button=>button.classList.toggle("active",button.dataset.teamTab===tab));
