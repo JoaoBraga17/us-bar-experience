@@ -21,7 +21,7 @@ try {
 if (!/<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1\.0"/i.test(html)) {
   manifestIssues.push("HTML: viewport móvel ausente ou inválido");
 }
-if (!/<link\s+rel="manifest"\s+href="\.\\/manifest\.webmanifest"/i.test(html)) {
+if (!html.includes('<link rel="manifest" href="./manifest.webmanifest">')) {
   manifestIssues.push("HTML: manifesto PWA não vinculado");
 }
 if (!css.includes("@media (max-width: 640px)")) {
