@@ -15,15 +15,17 @@ const dateOnly=value=>value?String(value).slice(0,10):"—";
 function showLogin(message=""){loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
 function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";}
 function showSection(name){
-  const sections=["inicio","eventos","comercial"];
+  const sections=["inicio","eventos","comercial","estoque"];
   sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
   el("section-placeholder").classList.toggle("hidden",sections.includes(name));
+  el("section-estoque").classList.toggle("hidden",name!=="estoque");
   const labels={inicio:"Visão geral",eventos:"Eventos",comercial:"Comercial",estoque:"Estoque",financeiro:"Financeiro",equipe:"Equipe",relatorios:"Relatórios"};
   el("page-title").textContent=labels[name]||"Módulo";
   el("placeholder-title").textContent=labels[name]||"Módulo";
   document.querySelectorAll(".nav-item").forEach(button=>button.classList.toggle("active",button.dataset.section===name));
   if(name==="eventos")loadEvents();
   if(name==="comercial")loadCommercial();
+  if(name==="estoque")loadStock();
 }
 function formatDate(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T00:00:00");return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("pt-BR").format(date);}
 function formatMonth(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T12:00:00");return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","");}
@@ -153,6 +155,114 @@ async function approveQuote(id,button){
   if(error){button.disabled=false;button.textContent="Aprovar e criar evento";setMessage("quotes-message","Não foi possível aprovar. Confira validade, dados do evento e permissões.");console.error("Aprovação:",error);return;}
   setMessage("quotes-message","Orçamento aprovado. O evento foi criado ou já existia.");await Promise.all([loadQuotes(),loadEvents()]);
 }
+
+
+const stockTabs=["produtos","fornecedores","compras","movimentacoes"];
+let stockProducts=[],stockSuppliers=[];
+function setStockTab(tab){
+  document.querySelectorAll("[data-stock-tab]").forEach(button=>button.classList.toggle("active",button.dataset.stockTab===tab));
+  stockTabs.forEach(key=>el("stock-"+key+"-panel").classList.toggle("hidden",key!==tab));
+  if(tab==="produtos")loadProducts();
+  if(tab==="fornecedores")loadSuppliers();
+  if(tab==="compras"){loadSuppliers();loadProducts();loadPurchases();}
+  if(tab==="movimentacoes"){loadProducts();loadStockHistory();}
+}
+async function loadStock(){await Promise.all([loadProducts(),loadSuppliers(),loadPurchases(),loadStockHistory()]);}
+function fillSelect(selectId,rows,placeholder,labelFn){
+  const select=el(selectId),previous=select.value;select.replaceChildren();
+  const first=document.createElement("option");first.value="";first.textContent=placeholder;select.append(first);
+  rows.forEach(row=>{const option=document.createElement("option");option.value=row.id;option.textContent=labelFn(row);select.append(option);});
+  if(rows.some(row=>row.id===previous))select.value=previous;
+}
+async function loadProducts(){
+  const body=el("products-table");if(!body)return;
+  const {data,error}=await client().from("produtos").select("id,nome,categoria,marca,unidade_medida,quantidade_atual,estoque_minimo,custo_unitario,ativo").order("nome",{ascending:true}).limit(500);
+  if(error){emptyRow(body,8,"Não foi possível carregar os produtos.");setMessage("products-message","Confira as permissões da tabela produtos.");console.error("Produtos:",error);return;}
+  stockProducts=data||[];if(!data.length)emptyRow(body,8,"Nenhum produto cadastrado.");
+  else{body.replaceChildren();data.forEach(product=>{const tr=document.createElement("tr");cell(tr,product.nome);cell(tr,product.categoria);cell(tr,product.marca);cell(tr,product.unidade_medida);cell(tr,number(product.quantidade_atual));cell(tr,number(product.estoque_minimo));cell(tr,money(product.custo_unitario));const status=product.ativo===false?"Inativo":Number(product.quantidade_atual)<=Number(product.estoque_minimo)?"Estoque baixo":"Ativo";cell(tr,status);body.append(tr);});}
+  fillSelect("purchase-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
+  fillSelect("adjustment-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
+}
+async function loadSuppliers(){
+  const body=el("suppliers-table");if(!body)return;
+  const {data,error}=await client().from("fornecedores").select("id,nome,documento,telefone,email").order("nome",{ascending:true}).limit(500);
+  if(error){emptyRow(body,4,"Não foi possível carregar os fornecedores.");setMessage("suppliers-message","Confira as permissões da tabela fornecedores.");console.error("Fornecedores:",error);return;}
+  stockSuppliers=data||[];if(!data.length)emptyRow(body,4,"Nenhum fornecedor cadastrado.");
+  else{body.replaceChildren();data.forEach(supplier=>{const tr=document.createElement("tr");cell(tr,supplier.nome);cell(tr,supplier.documento);cell(tr,supplier.telefone);cell(tr,supplier.email);body.append(tr);});}
+  fillSelect("purchase-supplier",stockSuppliers,"Selecione um fornecedor",s=>s.nome);
+}
+async function loadPurchases(){
+  const body=el("purchases-table");if(!body)return;
+  const {data,error}=await client().from("compras").select("id,fornecedor,fornecedor_id,numero_nota,data_compra,valor_total,status,estoque_processado").order("data_compra",{ascending:false}).limit(100);
+  if(error){emptyRow(body,6,"Não foi possível carregar as compras.");setMessage("purchases-message","Confira as permissões da tabela compras.");console.error("Compras:",error);return;}
+  if(!data.length){emptyRow(body,6,"Nenhuma compra registrada.");return;}body.replaceChildren();
+  data.forEach(purchase=>{const tr=document.createElement("tr");cell(tr,formatDate(purchase.data_compra));cell(tr,purchase.fornecedor);cell(tr,purchase.numero_nota);cell(tr,money(purchase.valor_total));cell(tr,purchase.status);const action=cell(tr,"");if(!purchase.estoque_processado&&purchase.status!=="cancelada"){const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Confirmar compra";button.addEventListener("click",()=>confirmPurchase(purchase.id,button));action.append(button);}else cell(tr,"—");body.append(tr);});
+}
+async function confirmPurchase(id,button){
+  if(!window.confirm("Confirmar esta compra e lançar os itens no estoque? Esta ação atualiza saldos, custos médios, lotes e histórico e não deve ser repetida."))return;
+  button.disabled=true;button.textContent="Confirmando…";
+  const {error}=await client().rpc("confirmar_compra",{p_compra_id:id});
+  if(error){button.disabled=false;button.textContent="Confirmar compra";setMessage("purchases-message","Não foi possível confirmar a compra. Revise os itens e as permissões.");console.error("Confirmar compra:",error);return;}
+  setMessage("purchases-message","Compra confirmada e processada.");await Promise.all([loadProducts(),loadPurchases(),loadStockHistory()]);
+}
+function renderGenericHistory(rows){
+  const head=el("stock-history-head"),body=el("stock-history-table");head.replaceChildren();
+  if(!rows||!rows.length){emptyRow(body,1,"Nenhuma movimentação encontrada.");return;}
+  const keys=Object.keys(rows[0]).slice(0,8),header=document.createElement("tr");
+  const labels={nome_produto:"Produto",produto:"Produto",tipo:"Tipo",quantidade:"Quantidade",custo_unitario:"Custo unitário",custo_total:"Custo total",motivo:"Motivo",data_movimentacao:"Data",observacoes:"Observações"};
+  keys.forEach(key=>{const th=document.createElement("th");th.textContent=labels[key]||key.replaceAll("_"," ");header.append(th);});head.append(header);body.replaceChildren();
+  rows.forEach(row=>{const tr=document.createElement("tr");keys.forEach(key=>{let value=row[key];if(/data|_em$/.test(key)&&value)value=formatDate(value);else if(/custo|valor/.test(key)&&value!==null)value=money(value);else if(typeof value==="object"&&value!==null)value=JSON.stringify(value);cell(tr,value);});body.append(tr);});
+}
+async function loadStockHistory(){
+  const body=el("stock-history-table");if(!body)return;emptyRow(body,1,"Carregando histórico…");
+  const {data,error}=await client().from("vw_historico_estoque").select("*").limit(100);
+  if(error){emptyRow(body,1,"Não foi possível carregar o histórico.");setMessage("stock-history-message","Confira a view vw_historico_estoque e suas permissões.");console.error("Histórico de estoque:",error);return;}
+  renderGenericHistory(data||[]);setMessage("stock-history-message","");
+}
+el("product-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar produto");
+  const payload={nome:v.nome.trim(),categoria:v.categoria.trim()||null,marca:v.marca.trim()||null,unidade_medida:v.unidade_medida.trim(),estoque_minimo:Number(v.estoque_minimo)||0,observacoes:v.observacoes.trim()||null};
+  const {error}=await client().from("produtos").insert(payload);setBusy(button,false,"Cadastrar produto");
+  if(error){setMessage("product-form-message","Não foi possível cadastrar o produto. Revise os dados.");console.error("Cadastrar produto:",error);return;}
+  form.reset();form.elements.estoque_minimo.value="0";setMessage("product-form-message","Produto cadastrado.");await loadProducts();
+});
+el("supplier-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar fornecedor");
+  const payload={nome:v.nome.trim(),documento:v.documento.trim()||null,telefone:v.telefone.trim()||null,email:v.email.trim()||null,observacoes:v.observacoes.trim()||null};
+  const {error}=await client().from("fornecedores").insert(payload);setBusy(button,false,"Cadastrar fornecedor");
+  if(error){setMessage("supplier-form-message","Não foi possível cadastrar o fornecedor. Revise os dados.");console.error("Cadastrar fornecedor:",error);return;}
+  form.reset();setMessage("supplier-form-message","Fornecedor cadastrado.");await loadSuppliers();
+});
+el("purchase-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar compra em conferência");setMessage("purchase-form-message","");
+  const supplier=stockSuppliers.find(item=>item.id===v.fornecedor_id),product=stockProducts.find(item=>item.id===v.produto_id);
+  if(!supplier||!product){setBusy(button,false,"Salvar compra em conferência");setMessage("purchase-form-message","Selecione um fornecedor e um produto válidos.");return;}
+  const qty=Number(v.quantidade),unit=Number(v.valor_unitario),total=qty*unit;
+  const purchasePayload={fornecedor:supplier.nome,fornecedor_id:supplier.id,numero_nota:v.numero_nota.trim()||null,data_compra:v.data_compra,valor_total:total,forma_pagamento:v.forma_pagamento.trim()||null,observacoes:v.observacoes.trim()||null,status:"registrada"};
+  const created=await client().from("compras").insert(purchasePayload).select("id").single();
+  if(created.error){setBusy(button,false,"Salvar compra em conferência");setMessage("purchase-form-message","Não foi possível registrar a compra.");console.error("Registrar compra:",created.error);return;}
+  const item={compra_id:created.data.id,produto_id:product.id,quantidade:qty,valor_unitario:unit,valor_total:total};
+  const saved=await client().from("itens_compra").insert(item);setBusy(button,false,"Salvar compra em conferência");
+  if(saved.error){setMessage("purchase-form-message","A compra foi criada, mas o item não foi salvo. Não repita o cadastro; revise a compra no banco antes de continuar.");console.error("Item da compra:",saved.error);await loadPurchases();return;}
+  form.reset();setMessage("purchase-form-message","Compra registrada em conferência. O estoque ainda não foi alterado.");await loadPurchases();
+});
+el("adjustment-type").addEventListener("change",event=>{
+  const field=el("adjustment-cost-field"),input=field.querySelector("input");const isEntry=event.target.value==="entrada";
+  field.classList.toggle("hidden",!isEntry);input.required=isEntry;
+});
+el("adjustment-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Registrar ajuste");setMessage("adjustment-form-message","");
+  const qty=Number(v.quantidade),cost=v.custo_unitario===""?null:Number(v.custo_unitario);
+  if(v.tipo==="entrada"&&(cost===null||cost<0)){setBusy(button,false,"Registrar ajuste");setMessage("adjustment-form-message","Informe o custo unitário para uma entrada.");return;}
+  if(v.tipo==="saida"&&!window.confirm("Registrar esta saída manual? O sistema verificará o saldo e consumirá os lotes pela ordem FIFO.")){setBusy(button,false,"Registrar ajuste");return;}
+  const {error}=await client().rpc("registrar_ajuste_estoque",{p_produto_id:v.produto_id,p_tipo:v.tipo,p_quantidade:qty,p_motivo:v.motivo.trim(),p_custo_unitario:cost});
+  setBusy(button,false,"Registrar ajuste");
+  if(error){setMessage("adjustment-form-message","Não foi possível registrar o ajuste. Confira o saldo e os dados.");console.error("Ajuste de estoque:",error);return;}
+  form.reset();el("adjustment-type").value="entrada";el("adjustment-cost-field").classList.remove("hidden");el("adjustment-cost-field").querySelector("input").required=true;
+  setMessage("adjustment-form-message","Ajuste registrado.");await Promise.all([loadProducts(),loadStockHistory()]);
+});
+document.querySelectorAll("[data-stock-tab]").forEach(button=>button.addEventListener("click",()=>setStockTab(button.dataset.stockTab)));
+el("stock-refresh").addEventListener("click",loadStock);
 
 el("client-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar cliente");const payload={nome:v.nome.trim(),telefone:v.telefone.trim()||null,email:v.email.trim()||null,observacoes:v.observacoes.trim()||null};const {error}=await client().from("clientes").insert(payload);setBusy(button,false,"Salvar cliente");if(error){setMessage("client-form-message","Não foi possível salvar o cliente. Revise os dados e permissões.");console.error("Salvar cliente:",error);return;}form.reset();setMessage("client-form-message","Cliente salvo.");await loadClients();});
 el("lead-origin").addEventListener("change",event=>{el("indicated-by-field").classList.toggle("hidden",event.target.value!=="Indicação");});
