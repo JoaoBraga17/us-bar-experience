@@ -22,3 +22,9 @@
 
 /* Histórico comercial */
 .record-detail-panel{scroll-margin-top:18px}.record-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}.record-detail-item{display:grid;gap:7px;min-width:0;padding:14px;background:#14130f;border:1px solid var(--line);border-radius:8px}.record-detail-item span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.record-detail-item strong{font-size:14px;font-weight:500;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.record-detail-panel .panel-heading{align-items:center}@media(max-width:900px){.record-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.record-detail-grid{grid-template-columns:1fr}.record-detail-panel .panel-heading{align-items:flex-start;flex-direction:column}}
+
+/* Módulo Estoque */
+.stock-tab-panel{min-width:0}.stock-tab-panel .table-wrap{margin-top:18px}
+.stock-tab-panel table{min-width:760px}
+#adjustment-cost-field.hidden{display:none}
+.stock-tab-panel .panel-heading{margin-bottom:16px}
