@@ -81,7 +81,8 @@ if (duplicates.length || missing.length || unsafe.length || credentialIssues.len
   if (duplicates.length) console.error("IDs duplicados no HTML:", duplicates.join(", "));
   if (missing.length) console.error("IDs usados no JavaScript e ausentes no HTML:", missing.join(", "));
   if (unsafe.length) console.error("Padrões inseguros encontrados no JavaScript:", unsafe.join(", "));
-  if (credentialIssues.length) console.error("Problemas nas chaves frontend do Supabase:", credentialIssues.join("; "));\n  if (manifestIssues.length) console.error("Problemas de acesso móvel/PWA:", manifestIssues.join("; "));
+  if (credentialIssues.length) console.error("Problemas nas chaves frontend do Supabase:", credentialIssues.join("; "));
+  if (manifestIssues.length) console.error("Problemas de acesso móvel/PWA:", manifestIssues.join("; "));
   process.exit(1);
 }
 
@@ -90,5 +91,5 @@ console.log(
     idSet.size +
     " IDs únicos no HTML; " +
     new Set(references).size +
-    " referências estáticas conferidas; nenhum sink de HTML/JavaScript bloqueado encontrado; chaves frontend sem credencial service_role."
+    " referências estáticas conferidas; manifesto, ícone e responsividade móvel verificados; nenhum sink de HTML/JavaScript bloqueado encontrado; chaves frontend sem credencial service_role."
 );
