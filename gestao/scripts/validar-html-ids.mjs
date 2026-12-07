@@ -51,9 +51,9 @@ const supabaseConfigs = [
 const credentialIssues = [];
 for (const config of supabaseConfigs) {
   const source = readFileSync(config.path, "utf8");
-  const assignment = source.match(new RegExp(config.variable + "\s*=\s*([^;]+)"));
+  const assignment = source.match(new RegExp("^[\\t ]*(?:window\\.)?" + config.variable + "\\s*=\\s*(['\"])(.*?)\\1", "m"));
   const rawValue = assignment?.[1]?.trim() || "";
-  const key = rawValue.startsWith("\"") && rawValue.endsWith("\"") ? rawValue.slice(1, -1) : "";
+  const key = assignment?.[2]?.trim() || "";
   if (!key || key.includes("COLE_AQUI")) {
     credentialIssues.push(config.path + ": chave pública não configurada");
     continue;
