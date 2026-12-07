@@ -8,11 +8,15 @@ const privateTextOriginals=new WeakMap();
 const money=value=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(value)||0);
 function processPrivateText(node){
   if(node.nodeType===Node.TEXT_NODE){
-    if(financialValuesHidden&&/R\$\s*[\d.,]+/i.test(node.nodeValue||"")){
-      if(!privateTextOriginals.has(node))privateTextOriginals.set(node,node.nodeValue);
+    const current=node.nodeValue||"";
+    const isMasked=current==="R$ •••••";
+    if(financialValuesHidden&&/R\$\s*[\d.,]+/i.test(current)){
+      if(!isMasked)privateTextOriginals.set(node,current);
       node.nodeValue="R$ •••••";
+    }else if(financialValuesHidden&&privateTextOriginals.has(node)&&!isMasked){
+      privateTextOriginals.delete(node);
     }else if(!financialValuesHidden&&privateTextOriginals.has(node)){
-      node.nodeValue=privateTextOriginals.get(node);
+      if(isMasked)node.nodeValue=privateTextOriginals.get(node);
       privateTextOriginals.delete(node);
     }
     return;
@@ -31,9 +35,12 @@ function syncFinancialPrivacy(){
 }
 const privacyObserver=new MutationObserver(records=>{
   if(!financialValuesHidden)return;
-  records.forEach(record=>record.addedNodes.forEach(processPrivateText));
+  records.forEach(record=>{
+    if(record.type==="characterData")processPrivateText(record.target);
+    record.addedNodes?.forEach(processPrivateText);
+  });
 });
-privacyObserver.observe(dashboardView,{childList:true,subtree:true});
+privacyObserver.observe(dashboardView,{childList:true,characterData:true,subtree:true});
 const number=value=>new Intl.NumberFormat("pt-BR").format(Number(value)||0);
 const percent=value=>`${(Number(value)||0).toLocaleString("pt-BR",{maximumFractionDigits:1})}%`;
 const safeText=value=>value===null||value===undefined||value===""?"—":String(value);
