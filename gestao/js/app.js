@@ -77,14 +77,8 @@ async function loadLeads(){
   const body=el("leads-table");emptyRow(body,6,"Carregando contatos…");
   const {data,error}=await client().from("leads").select("id,nome_contato,telefone,email,tipo_evento,data_evento,quantidade_convidados,status,cliente_id").order("criado_em",{ascending:false}).limit(100);
   if(error){emptyRow(body,6,"Não foi possível carregar os leads.");setMessage("leads-message","Confira as permissões da tabela leads.");console.error("Leads:",error);return;}
-  if(!data.length){emptyRow(body,6,"Nenhum lead cadastrado. Use o formulário acima para começar.");return;}body.replaceChildren();
-  data.forEach(lead=>{const tr=document.createElement("tr");cell(tr,lead.nome_contato);cell(tr,lead.telefone);cell(tr,lead.tipo_evento);cell(tr,formatDate(lead.data_evento));cell(tr,lead.status);const action=cell(tr,"");if(lead.cliente_id||lead.status==="convertido"){action.textContent="Cliente criado";return;}const button=document.createElement("button");button.className="table-action";button.textContent="Converter em cliente";button.addEventListener("click",()=>convertLead(lead.id,button));action.append(button);body.append(tr);});
-}
-async function convertLead(id,button){
-  button.disabled=true;button.textContent="Convertendo…";
-  const {data,error}=await client().rpc("converter_lead_em_cliente",{p_lead_id:id});
-  if(error){button.disabled=false;button.textContent="Converter em cliente";setMessage("leads-message","Não foi possível converter. Confira a função e as permissões.");console.error("Conversão de lead:",error);return;}
-  setMessage("leads-message","Lead convertido em cliente com sucesso. Atualize a lista para conferir.");await Promise.all([loadLeads(),loadClients()]);
+  if(!data.length){emptyRow(body,6,"Nenhum lead cadastrado. Use o formulário acima para começar.");populateLeadOptions([]);return;}body.replaceChildren();
+  data.forEach(lead=>{const tr=document.createElement("tr");cell(tr,lead.nome_contato);cell(tr,lead.telefone);cell(tr,lead.tipo_evento);cell(tr,formatDate(lead.data_evento));cell(tr,lead.status);cell(tr,lead.cliente_id?"Cliente vinculado":"Aguardando orçamento");body.append(tr);});populateLeadOptions(data);
 }
 async function loadClients(){
   const body=el("clients-table");const select=el("quote-client");if(!body)return;
@@ -92,8 +86,9 @@ async function loadClients(){
   if(error){emptyRow(body,4,"Não foi possível carregar os clientes.");setMessage("clients-message","Confira as permissões da tabela clientes.");console.error("Clientes:",error);return;}
   if(!data.length)emptyRow(body,4,"Ainda não há clientes cadastrados.");
   else{body.replaceChildren();data.forEach(item=>{const tr=document.createElement("tr");cell(tr,item.nome);cell(tr,item.telefone);cell(tr,item.email);cell(tr,item.observacoes);body.append(tr);});}
-  if(select){const previous=select.value;select.replaceChildren();const option=document.createElement("option");option.value="";option.textContent=data.length?"Selecione um cliente":"Cadastre/converta um lead primeiro";select.append(option);data.forEach(item=>{const opt=document.createElement("option");opt.value=item.id;opt.textContent=item.nome;select.append(opt);});if(data.some(item=>item.id===previous))select.value=previous;}
+  if(select){const previous=select.value;select.replaceChildren();const option=document.createElement("option");option.value="";option.textContent=data.length?"Selecione um cliente":"Cadastre um cliente primeiro";select.append(option);data.forEach(item=>{const opt=document.createElement("option");opt.value=item.id;opt.textContent=item.nome;select.append(opt);});if(data.some(item=>item.id===previous))select.value=previous;}
 }
+function populateLeadOptions(leads){const select=el("quote-lead");if(!select)return;const previous=select.value;select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Nenhum lead vinculado";select.append(first);leads.filter(lead=>lead.status!=="convertido").forEach(lead=>{const option=document.createElement("option");option.value=lead.id;option.textContent=lead.nome_contato+" — "+(lead.tipo_evento||"Evento não informado");select.append(option);});if(leads.some(lead=>lead.id===previous))select.value=previous;}
 async function loadQuotes(){
   const body=el("quotes-table");if(!body)return;emptyRow(body,6,"Carregando orçamentos…");
   const {data,error}=await client().from("orcamentos").select("id,nome_evento,tipo_evento,data_evento,valor_total,status,clientes(nome)").order("criado_em",{ascending:false}).limit(100);
@@ -109,6 +104,7 @@ async function approveQuote(id,button){
   setMessage("quotes-message","Orçamento aprovado. O evento foi criado ou já existia.");await Promise.all([loadQuotes(),loadEvents()]);
 }
 
+el("client-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar cliente");const payload={nome:v.nome.trim(),telefone:v.telefone.trim()||null,email:v.email.trim()||null,observacoes:v.observacoes.trim()||null};const {error}=await client().from("clientes").insert(payload);setBusy(button,false,"Salvar cliente");if(error){setMessage("client-form-message","Não foi possível salvar o cliente. Revise os dados e permissões.");console.error("Salvar cliente:",error);return;}form.reset();setMessage("client-form-message","Cliente salvo.");await loadClients();});
 el("lead-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget;const values=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar lead");setMessage("lead-form-message","");
   const payload={nome_contato:values.nome_contato.trim(),telefone:values.telefone.trim()||null,email:values.email.trim()||null,tipo_evento:values.tipo_evento.trim()||null,data_evento:values.data_evento||null,quantidade_convidados:values.quantidade_convidados?Number(values.quantidade_convidados):null,origem:values.origem.trim()||"US Bar",observacoes:values.observacoes.trim()||null};
@@ -119,14 +115,15 @@ el("lead-form").addEventListener("submit",async event=>{
 });
 el("quote-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Criar orçamento");setMessage("quote-form-message","");
-  const quotePayload={cliente_id:v.cliente_id,nome_evento:v.nome_evento.trim(),tipo_evento:v.tipo_evento.trim()||null,data_evento:v.data_evento,quantidade_convidados:Number(v.quantidade_convidados),duracao_horas:v.duracao_horas?Number(v.duracao_horas):4,validade:v.validade||null,observacoes:v.observacoes.trim()||null,status:"em_elaboracao"};
+  const quotePayload={cliente_id:v.cliente_id,lead_id:v.lead_id||null,nome_evento:v.nome_evento.trim(),tipo_evento:v.tipo_evento.trim()||null,data_evento:v.data_evento,quantidade_convidados:Number(v.quantidade_convidados),duracao_horas:v.duracao_horas?Number(v.duracao_horas):4,validade:v.validade||null,observacoes:v.observacoes.trim()||null,status:"em_elaboracao"};
+  if(v.lead_id){const linked=await client().from("leads").update({cliente_id:v.cliente_id}).eq("id",v.lead_id);if(linked.error){setBusy(button,false,"Criar orçamento");setMessage("quote-form-message","Não foi possível vincular o lead ao cliente selecionado.");console.error("Vincular lead:",linked.error);return;}}
   const created=await client().from("orcamentos").insert(quotePayload).select("id").single();
   if(created.error){setBusy(button,false,"Criar orçamento");setMessage("quote-form-message","Não foi possível criar o orçamento. Revise os dados.");console.error("Criar orçamento:",created.error);return;}
   const itemPayload={orcamento_id:created.data.id,descricao:v.descricao_item.trim(),quantidade:Number(v.quantidade_item),valor_unitario:Number(v.valor_unitario),valor_total:Number(v.quantidade_item)*Number(v.valor_unitario)};
   const item=await client().from("itens_orcamento").insert(itemPayload);
   setBusy(button,false,"Criar orçamento");
   if(item.error){setMessage("quote-form-message","O orçamento foi criado, mas o item não foi salvo. Não envie novamente; revise o orçamento antes de continuar.");console.error("Item do orçamento:",item.error);await loadQuotes();return;}
-  form.reset();setMessage("quote-form-message","Orçamento criado e total calculado pelo banco.");await loadQuotes();
+  form.reset();setMessage("quote-form-message","Orçamento criado e total calculado pelo banco.");await Promise.all([loadQuotes(),loadLeads()]);
 });
 document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListener("click",()=>setCommercialTab(button.dataset.commercialTab)));
 el("commercial-refresh").addEventListener("click",loadCommercial);

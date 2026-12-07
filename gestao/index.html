@@ -100,13 +100,13 @@
           </div>
 
           <div id="commercial-clientes-panel" class="commercial-tab-panel hidden">
-            <article class="panel"><div class="panel-heading"><div><h2>Carteira de clientes</h2><p class="muted">Clientes cadastrados a partir do relacionamento comercial.</p></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Observações</th></tr></thead><tbody id="clients-table"><tr><td colspan="4" class="empty-state">Carregue os clientes para visualizar.</td></tr></tbody></table></div><p id="clients-message" class="message" role="status"></p></article>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo cliente</h2><p class="muted">Cadastre o cliente para vincular a um orçamento.</p></div></div><form id="client-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Salvar cliente</button><span id="client-form-message" class="message" role="status"></span></div></form></article><article class="panel"><div class="panel-heading"><div><h2>Carteira de clientes</h2><p class="muted">Clientes cadastrados a partir do relacionamento comercial.</p></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Observações</th></tr></thead><tbody id="clients-table"><tr><td colspan="4" class="empty-state">Carregue os clientes para visualizar.</td></tr></tbody></table></div><p id="clients-message" class="message" role="status"></p></article>
           </div>
 
           <div id="commercial-orcamentos-panel" class="commercial-tab-panel hidden">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo orçamento</h2><p class="muted">Selecione um cliente e registre o primeiro item da proposta. O total é calculado pelo banco.</p></div></div>
               <form id="quote-form" class="data-form">
-                <label>Cliente<select name="cliente_id" id="quote-client" required><option value="">Carregando clientes...</option></select></label>
+                <label>Cliente<select name="cliente_id" id="quote-client" required><option value="">Carregando clientes...</option></select></label><label>Lead relacionado (opcional)<select name="lead_id" id="quote-lead"><option value="">Nenhum lead vinculado</option></select></label>
                 <label>Nome do evento<input name="nome_evento" required maxlength="160" placeholder="Ex.: Casamento Mariana e Lucas"></label>
                 <label>Tipo de evento<input name="tipo_evento" maxlength="100" placeholder="Casamento, corporativo..."></label>
                 <label>Data prevista<input name="data_evento" type="date" required></label>
