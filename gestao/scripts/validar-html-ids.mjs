@@ -18,11 +18,44 @@ const unsafePatterns = [
   { label: "new Function", pattern: /\bnew\s+Function\s*\(/ },
 ];
 const unsafe = unsafePatterns.filter(({ pattern }) => pattern.test(js)).map(({ label }) => label);
+const supabaseConfigs = [
+  { path: "gestao/js/supabase.js", variable: "USBAR_SUPABASE_KEY" },
+  { path: "js/supabase-public.js", variable: "SUPABASE_PUBLISHABLE_KEY" },
+];
+const credentialIssues = [];
+for (const config of supabaseConfigs) {
+  const source = readFileSync(config.path, "utf8");
+  const assignment = source.match(new RegExp(config.variable + "\\s*=\\s*([^;]+)"));
+  const rawValue = assignment?.[1]?.trim() || "";
+  const key = rawValue.startsWith("\"") && rawValue.endsWith("\"") ? rawValue.slice(1, -1) : "";
+  if (!key || key.includes("COLE_AQUI")) {
+    credentialIssues.push(config.path + ": chave pública não configurada");
+    continue;
+  }
+  if (key.startsWith("sb_secret_")) {
+    credentialIssues.push(config.path + ": chave secreta detectada no frontend");
+    continue;
+  }
+  if (key.startsWith("sb_publishable_")) continue;
+  const parts = key.split(".");
+  if (parts.length === 3) {
+    try {
+      const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+      if (payload.role === "service_role") credentialIssues.push(config.path + ": JWT service_role detectado no frontend");
+      else if (payload.role !== "anon") credentialIssues.push(config.path + ": papel JWT inesperado no frontend");
+    } catch {
+      credentialIssues.push(config.path + ": formato JWT inválido");
+    }
+  } else {
+    credentialIssues.push(config.path + ": formato de chave não reconhecido; revisar manualmente");
+  }
+}
 
-if (duplicates.length || missing.length || unsafe.length) {
+if (duplicates.length || missing.length || unsafe.length || credentialIssues.length) {
   if (duplicates.length) console.error("IDs duplicados no HTML:", duplicates.join(", "));
   if (missing.length) console.error("IDs usados no JavaScript e ausentes no HTML:", missing.join(", "));
   if (unsafe.length) console.error("Padrões inseguros encontrados no JavaScript:", unsafe.join(", "));
+  if (credentialIssues.length) console.error("Problemas nas chaves frontend do Supabase:", credentialIssues.join("; "));
   process.exit(1);
 }
 
@@ -31,5 +64,5 @@ console.log(
     idSet.size +
     " IDs únicos no HTML; " +
     new Set(references).size +
-    " referências estáticas conferidas; nenhum sink de HTML/JavaScript bloqueado encontrado."
+    " referências estáticas conferidas; nenhum sink de HTML/JavaScript bloqueado encontrado; chaves frontend sem credencial service_role."
 );
