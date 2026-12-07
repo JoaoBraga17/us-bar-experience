@@ -125,6 +125,60 @@
           </div>
         </section>
 
+        <section id="section-estoque" class="content-section hidden">
+          <div class="welcome-row"><div><h2>Controle de estoque</h2><p class="muted">Produtos, fornecedores, compras e movimentações.</p></div><button id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
+          <div class="subnav" role="tablist" aria-label="Áreas do estoque"><button class="subnav-button active" data-stock-tab="produtos">Produtos</button><button class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button class="subnav-button" data-stock-tab="compras">Compras</button><button class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
+          <div id="stock-produtos-panel" class="stock-tab-panel">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo produto</h2><p class="muted">O saldo e o custo médio são atualizados pelas movimentações.</p></div></div>
+              <form id="product-form" class="data-form">
+                <label>Nome do produto<input name="nome" required maxlength="160" placeholder="Ex.: Gin, vodka, limão"></label>
+                <label>Categoria<input name="categoria" maxlength="100" placeholder="Bebidas, frutas, descartáveis..."></label>
+                <label>Marca<input name="marca" maxlength="100"></label>
+                <label>Unidade de medida<input name="unidade_medida" required maxlength="30" placeholder="un, garrafa, kg, litro"></label>
+                <label>Estoque mínimo<input name="estoque_minimo" type="number" min="0" step="0.001" value="0"></label>
+                <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Cadastrar produto</button><span id="product-form-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Produtos cadastrados</h2><p class="muted">Saldo atual, estoque mínimo e custo médio.</p></div></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Marca</th><th>Unidade</th><th>Saldo</th><th>Mínimo</th><th>Custo médio</th><th>Situação</th></tr></thead><tbody id="products-table"><tr><td colspan="8" class="empty-state">Carregue os produtos para visualizar.</td></tr></tbody></table></div><p id="products-message" class="message" role="status"></p></article>
+          </div>
+          <div id="stock-fornecedores-panel" class="stock-tab-panel hidden">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo fornecedor</h2><p class="muted">Registre os contatos dos fornecedores.</p></div></div>
+              <form id="supplier-form" class="data-form">
+                <label>Nome / Razão social<input name="nome" required maxlength="160"></label><label>Documento<input name="documento" maxlength="40" placeholder="CPF ou CNPJ"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Cadastrar fornecedor</button><span id="supplier-form-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Fornecedores</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Documento</th><th>Telefone</th><th>E-mail</th></tr></thead><tbody id="suppliers-table"><tr><td colspan="4" class="empty-state">Carregue os fornecedores.</td></tr></tbody></table></div><p id="suppliers-message" class="message" role="status"></p></article>
+          </div>
+          <div id="stock-compras-panel" class="stock-tab-panel hidden">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Registrar compra</h2><p class="muted">Cadastre uma compra com um item. A entrada só ocorre após a confirmação.</p></div></div>
+              <form id="purchase-form" class="data-form">
+                <label>Fornecedor<select name="fornecedor_id" id="purchase-supplier" required><option value="">Carregando fornecedores...</option></select></label>
+                <label>Produto<select name="produto_id" id="purchase-product" required><option value="">Carregando produtos...</option></select></label>
+                <label>Data da compra<input name="data_compra" type="date" required></label><label>Número da nota<input name="numero_nota" maxlength="80"></label>
+                <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label><label>Valor unitário (R$)<input name="valor_unitario" type="number" min="0" step="0.01" required></label>
+                <label>Forma de pagamento<input name="forma_pagamento" maxlength="80" placeholder="Pix, cartão, dinheiro..."></label>
+                <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Salvar compra em conferência</button><span id="purchase-form-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Compras registradas</h2><p class="muted">Confirme somente após revisar os dados da compra.</p></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="purchases-table"><tr><td colspan="6" class="empty-state">Carregue as compras.</td></tr></tbody></table></div><p id="purchases-message" class="message" role="status"></p></article>
+          </div>
+          <div id="stock-movimentacoes-panel" class="stock-tab-panel hidden">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Ajuste manual de estoque</h2><p class="muted">Use para entradas ou saídas que não vieram de uma compra.</p></div></div>
+              <form id="adjustment-form" class="data-form">
+                <label>Produto<select name="produto_id" id="adjustment-product" required><option value="">Carregando produtos...</option></select></label>
+                <label>Tipo<select name="tipo" id="adjustment-type" required><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
+                <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label>
+                <label id="adjustment-cost-field">Custo unitário (R$)<input name="custo_unitario" type="number" min="0" step="0.01" placeholder="Obrigatório para entrada"></label>
+                <label class="wide-field">Motivo<input name="motivo" required minlength="3" maxlength="180" placeholder="Ex.: Correção de inventário, perda, compra avulsa"></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Registrar ajuste</button><span id="adjustment-form-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Histórico de movimentações</h2><p class="muted">Últimos registros de entradas, saídas e ajustes.</p></div></div><div class="table-wrap"><table><thead id="stock-history-head"></thead><tbody id="stock-history-table"><tr><td class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="stock-history-message" class="message" role="status"></p></article>
+          </div>
+        </section>
         <section id="section-placeholder" class="content-section hidden"><article class="panel placeholder-panel"><p class="eyebrow">MÓDULO EM CONSTRUÇÃO</p><h2 id="placeholder-title">Em breve</h2><p class="muted">Esta área será implementada na próxima etapa da US Bar Gestão.</p></article></section>
       </div>
     </section>
