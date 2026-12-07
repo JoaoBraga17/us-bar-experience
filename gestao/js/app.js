@@ -59,12 +59,47 @@ async function loadDashboard(){
   finally{refresh.disabled=false;refresh.textContent="Atualizar dados";}
 }
 
+function addDetailMetric(container,label,value,emphasis=false){
+  const item=document.createElement("div");item.className="event-detail-metric";
+  const caption=document.createElement("span");caption.textContent=label;
+  const strong=document.createElement("strong");strong.textContent=value;
+  if(emphasis)strong.classList.add("highlight");
+  item.append(caption,strong);container.append(item);
+}
+async function showEventDetails(eventId){
+  const panel=el("event-detail-panel"),content=el("event-detail-content");
+  panel.classList.remove("hidden");content.replaceChildren();
+  el("event-detail-title").textContent="Carregando detalhes…";
+  el("event-detail-subtitle").textContent="";
+  setMessage("event-detail-message","");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  const {data,error}=await client().from("vw_dashboard_eventos").select("evento_id,nome_evento,tipo_evento,data_evento,status,quantidade_convidados,pessoas_atendidas,valor_contratado,valor_recebido,valor_pendente,valor_atrasado,saldo_a_receber,custo_bebidas,custo_insumos,custo_equipe,custo_transporte,outras_despesas,custo_total,lucro_operacional,margem_percentual").eq("evento_id",eventId).maybeSingle();
+  if(error||!data){el("event-detail-title").textContent="Detalhes indisponíveis";setMessage("event-detail-message","Não foi possível carregar os indicadores deste evento. Confira a view e as permissões.");console.error("Detalhes do evento:",error);return;}
+  el("event-detail-title").textContent=safeText(data.nome_evento);
+  el("event-detail-subtitle").textContent=[data.tipo_evento,formatDate(data.data_evento),safeText(data.status)].filter(Boolean).join(" • ");
+  [
+    ["Convidados",number(data.quantidade_convidados)],
+    ["Pessoas atendidas",number(data.pessoas_atendidas)],
+    ["Valor contratado",money(data.valor_contratado)],
+    ["Valor recebido",money(data.valor_recebido)],
+    ["Saldo a receber",money(data.saldo_a_receber)],
+    ["Valor atrasado",money(data.valor_atrasado)],
+    ["Custo de bebidas",money(data.custo_bebidas)],
+    ["Custo de insumos",money(data.custo_insumos)],
+    ["Custo de equipe",money(data.custo_equipe)],
+    ["Transporte",money(data.custo_transporte)],
+    ["Outras despesas",money(data.outras_despesas)],
+    ["Custo total",money(data.custo_total)],
+    ["Resultado operacional",money(data.lucro_operacional)],
+    ["Margem operacional",percent(data.margem_percentual)]
+  ].forEach((metric,index)=>addDetailMetric(content,metric[0],metric[1],index===12));
+}
 async function loadEvents(){
-  const body=el("events-table");emptyRow(body,6,"Carregando eventos…");setMessage("events-message","");
+  const body=el("events-table");emptyRow(body,7,"Carregando eventos…");setMessage("events-message","");
   const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
-  if(error){emptyRow(body,6,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
-  if(!data.length){emptyRow(body,6,"Nenhum evento cadastrado ainda.");return;}body.replaceChildren();
-  data.forEach(event=>{const tr=document.createElement("tr");cell(tr,event.nome_evento);cell(tr,event.clientes?.nome||"—");cell(tr,formatDate(event.data_evento));cell(tr,number(event.quantidade_convidados));const status=cell(tr,event.status);status.firstChild?.classList?.add("status-pill");cell(tr,money(event.valor_contratado));body.append(tr);});
+  if(error){emptyRow(body,7,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
+  if(!data.length){emptyRow(body,7,"Nenhum evento cadastrado ainda.");return;}body.replaceChildren();
+  data.forEach(event=>{const tr=document.createElement("tr");cell(tr,event.nome_evento);cell(tr,event.clientes?.nome||"—");cell(tr,formatDate(event.data_evento));cell(tr,number(event.quantidade_convidados));const status=cell(tr,event.status);status.firstChild?.classList?.add("status-pill");cell(tr,money(event.valor_contratado));const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Ver detalhes";button.addEventListener("click",()=>showEventDetails(event.id));action.append(button);body.append(tr);});
 }
 
 function setCommercialTab(tab){
@@ -128,6 +163,7 @@ el("quote-form").addEventListener("submit",async event=>{
 document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListener("click",()=>setCommercialTab(button.dataset.commercialTab)));
 el("commercial-refresh").addEventListener("click",loadCommercial);
 el("events-refresh").addEventListener("click",loadEvents);
+el("event-detail-close").addEventListener("click",()=>el("event-detail-panel").classList.add("hidden"));
 el("refresh-button").addEventListener("click",loadDashboard);
 el("logout-button").addEventListener("click",async()=>{if(client())await client().auth.signOut();showLogin("Sessão encerrada.");});
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
