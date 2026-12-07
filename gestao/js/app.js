@@ -246,8 +246,7 @@ async function approveQuote(id,button){
 const financeTabs=["resumo","recebimentos","despesas","resultados"];
 let financeEvents=[];
 function setFinanceTab(tab){
-  
-const teamTabs=["colaboradores","eventos","historico"];
+  const teamTabs=["colaboradores","eventos","historico"];
 let teamCollaborators=[];
 function setTeamTab(tab){
   document.querySelectorAll(".team-subnav-button").forEach(button=>button.classList.toggle("active",button.dataset.teamTab===tab));
@@ -256,7 +255,7 @@ function setTeamTab(tab){
   if(tab==="eventos"){loadTeamEvents();loadTeamAssignments();}
   if(tab==="historico")loadTeamHistory();
 }
-async async function loadTeam(){await Promise.all([loadCollaborators(),loadTeamEvents(),loadTeamAssignments(),loadTeamHistory()]);}
+async function loadTeam(){await Promise.all([loadCollaborators(),loadTeamEvents(),loadTeamAssignments(),loadTeamHistory()]);}
 async function loadCollaborators(){
   const body=el("collaborators-table");if(!body)return;emptyRow(body,3,"Carregando colaboradores…");setMessage("collaborators-message","");
   const {data,error}=await client().from("colaboradores").select("id,nome,funcao,ativo").order("nome",{ascending:true}).limit(500);
