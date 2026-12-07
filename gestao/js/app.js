@@ -15,17 +15,18 @@ const dateOnly=value=>value?String(value).slice(0,10):"—";
 function showLogin(message=""){loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
 function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";}
 function showSection(name){
-  const sections=["inicio","eventos","comercial","estoque","financeiro"];
+  const sections=["inicio","eventos","comercial","estoque","financeiro","equipe","relatorios"];
   sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
-  el("section-placeholder").classList.toggle("hidden",sections.includes(name));
+  el("section-placeholder").classList.add("hidden");
   const labels={inicio:"Visão geral",eventos:"Eventos",comercial:"Comercial",estoque:"Estoque",financeiro:"Financeiro",equipe:"Equipe",relatorios:"Relatórios"};
   el("page-title").textContent=labels[name]||"Módulo";
-  if(!sections.includes(name))el("placeholder-title").textContent=labels[name]||"Módulo";
   document.querySelectorAll(".nav-item").forEach(button=>button.classList.toggle("active",button.dataset.section===name));
   if(name==="eventos")loadEvents();
   if(name==="comercial")loadCommercial();
   if(name==="estoque")loadStock();
   if(name==="financeiro")loadFinance();
+  if(name==="equipe")loadTeam();
+  if(name==="relatorios")loadReports();
 }
 function formatDate(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T00:00:00");return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("pt-BR").format(date);}
 function formatMonth(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T12:00:00");return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","");}
@@ -161,7 +162,123 @@ async function approveQuote(id,button){
 const financeTabs=["resumo","recebimentos","despesas","resultados"];
 let financeEvents=[];
 function setFinanceTab(tab){
-  document.querySelectorAll("[data-finance-tab]").forEach(button=>button.classList.toggle("active",button.dataset.financeTab===tab));
+  
+const teamTabs=["colaboradores","eventos","historico"];
+let teamCollaborators=[];
+function setTeamTab(tab){
+  document.querySelectorAll(".team-subnav-button").forEach(button=>button.classList.toggle("active",button.dataset.teamTab===tab));
+  teamTabs.forEach(key=>el("team-"+key+"-panel").classList.toggle("hidden",key!==tab));
+  if(tab==="colaboradores")loadCollaborators();
+  if(tab==="eventos"){loadTeamEvents();loadTeamAssignments();}
+  if(tab==="historico")loadTeamHistory();
+}
+async function loadTeam(){await Promise.all([loadCollaborators(),loadTeamEvents(),loadTeamAssignments(),loadTeamHistory()]);}
+async function loadCollaborators(){
+  const body=el("collaborators-table");if(!body)return;emptyRow(body,3,"Carregando colaboradores…");setMessage("collaborators-message","");
+  const {data,error}=await client().from("colaboradores").select("id,nome,funcao,ativo").order("nome",{ascending:true}).limit(500);
+  if(error){emptyRow(body,3,"Não foi possível carregar colaboradores.");setMessage("collaborators-message","Confira a tabela colaboradores e suas permissões.");console.error("Colaboradores:",error);return;}
+  teamCollaborators=data||[];body.replaceChildren();
+  if(!teamCollaborators.length)emptyRow(body,3,"Nenhum colaborador cadastrado.");
+  teamCollaborators.forEach(row=>{const tr=document.createElement("tr");cell(tr,row.nome);cell(tr,row.funcao);cell(tr,row.ativo?"Ativo":"Inativo");body.append(tr);});
+  fillTeamCollaborators();
+}
+async function loadTeamEvents(){
+  const select=el("team-event-select");if(!select)return;
+  const {data,error}=await client().from("eventos").select("id,nome_evento,data_evento").order("data_evento",{ascending:false}).limit(300);
+  if(error){console.error("Eventos da equipe:",error);return;}
+  const previous=select.value;select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Selecione um evento";select.append(first);
+  (data||[]).forEach(row=>{const option=document.createElement("option");option.value=row.id;option.textContent=row.nome_evento+" — "+formatDate(row.data_evento);select.append(option);});
+  if((data||[]).some(row=>row.id===previous))select.value=previous;
+}
+function fillTeamCollaborators(){
+  const select=el("team-collaborator-select");if(!select)return;const previous=select.value;select.replaceChildren();
+  const first=document.createElement("option");first.value="";first.textContent="Selecione um colaborador";select.append(first);
+  teamCollaborators.filter(row=>row.ativo).forEach(row=>{const option=document.createElement("option");option.value=row.id;option.textContent=row.nome;select.append(option);});
+  if(teamCollaborators.some(row=>row.id===previous&&row.ativo))select.value=previous;
+}
+async function loadTeamAssignments(){
+  const body=el("team-assignments-table");if(!body)return;emptyRow(body,7,"Carregando participações…");setMessage("team-assignments-message","");
+  const {data,error}=await client().from("equipe_eventos").select("id,evento_id,colaborador_id,funcao,valor_combinado,status_pagamento,valor_pago,data_pagamento,forma_pagamento,observacoes,eventos(nome_evento),colaboradores(nome)").order("id",{ascending:false}).limit(500);
+  if(error){emptyRow(body,7,"Não foi possível carregar as participações.");setMessage("team-assignments-message","Confira a tabela equipe_eventos e os relacionamentos com eventos/colaboradores.");console.error("Equipe por evento:",error);return;}
+  if(!data?.length){emptyRow(body,7,"Nenhuma participação cadastrada.");return;}
+  body.replaceChildren();data.forEach(row=>{const tr=document.createElement("tr");cell(tr,row.eventos?.nome_evento||"—");cell(tr,row.colaboradores?.nome||"—");cell(tr,row.funcao);cell(tr,money(row.valor_combinado));cell(tr,money(row.valor_pago));cell(tr,money(Math.max(0,Number(row.valor_combinado||0)-Number(row.valor_pago||0))));const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Registrar pagamento";button.addEventListener("click",()=>registerTeamPayment(row));action.append(button);body.append(tr);});
+}
+async function registerTeamPayment(row){
+  const due=Math.max(0,Number(row.valor_combinado||0)-Number(row.valor_pago||0));if(due<=0){alert("Este colaborador já recebeu o valor combinado.");return;}
+  const amount=window.prompt("Valor pago agora (saldo: "+money(due)+")");if(amount===null)return;
+  const value=Number(amount.replace(",", "."));if(!Number.isFinite(value)||value<=0||value>due){alert("Informe um valor válido, maior que zero e até o saldo pendente.");return;}
+  const method=window.prompt("Forma de pagamento (Pix, dinheiro, transferência...)");if(method===null)return;
+  const total=Number(row.valor_pago||0)+value,paid=total>=Number(row.valor_combinado||0);
+  const {error}=await client().from("equipe_eventos").update({valor_pago:total,data_pagamento:new Date().toISOString().slice(0,10),forma_pagamento:method.trim()||null,status_pagamento:paid?"pago":"pendente"}).eq("id",row.id);
+  if(error){setMessage("team-assignments-message","Não foi possível registrar o pagamento.");console.error("Pagamento equipe:",error);return;}
+  await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+}
+async function loadTeamHistory(){
+  const body=el("team-history-table");if(!body)return;emptyRow(body,7,"Carregando histórico…");setMessage("team-history-message","");
+  const [history,earnings]=await Promise.all([
+    client().from("vw_historico_trabalho_equipe").select("colaborador_id,colaborador,funcao,ativo,total_eventos_trabalhados,ultima_participacao").limit(500),
+    client().from("vw_ganhos_equipe").select("colaborador_id,colaborador,total_eventos,total_combinado,total_recebido,total_pendente").limit(500)
+  ]);
+  if(history.error||earnings.error){emptyRow(body,7,"Não foi possível carregar o histórico.");setMessage("team-history-message","Confira as views de equipe e suas permissões.");console.error("Histórico equipe:",history.error||earnings.error);return;}
+  const totals=new Map((earnings.data||[]).map(row=>[row.colaborador_id,row]));body.replaceChildren();
+  if(!history.data?.length){emptyRow(body,7,"Ainda não há histórico de trabalho.");return;}
+  history.data.forEach(row=>{const total=totals.get(row.colaborador_id)||{};const tr=document.createElement("tr");cell(tr,row.colaborador);cell(tr,row.funcao);cell(tr,number(row.total_eventos_trabalhados));cell(tr,formatDate(row.ultima_participacao));cell(tr,money(total.total_combinado));cell(tr,money(total.total_recebido));cell(tr,money(total.total_pendente));body.append(tr);});
+}
+el("collaborator-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar colaborador");
+  const {error}=await client().from("colaboradores").insert({nome:v.nome.trim(),funcao:v.funcao.trim()||null,ativo:v.ativo==="true"});
+  setBusy(button,false,"Cadastrar colaborador");
+  if(error){setMessage("collaborator-form-message","Não foi possível cadastrar. Confira os campos disponíveis na tabela colaboradores.");console.error("Cadastro colaborador:",error);return;}
+  form.reset();setMessage("collaborator-form-message","Colaborador cadastrado.");await loadCollaborators();
+});
+el("team-assignment-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Adicionar à equipe");
+  const {error}=await client().from("equipe_eventos").insert({evento_id:v.evento_id,colaborador_id:v.colaborador_id,funcao:v.funcao.trim(),valor_combinado:Number(v.valor_combinado),observacoes:v.observacoes.trim()||null});
+  setBusy(button,false,"Adicionar à equipe");
+  if(error){setMessage("team-assignment-message","Não foi possível adicionar o colaborador ao evento.");console.error("Vínculo equipe/evento:",error);return;}
+  form.reset();setMessage("team-assignment-message","Colaborador vinculado ao evento.");await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+});
+document.querySelectorAll(".team-subnav-button").forEach(button=>button.addEventListener("click",()=>setTeamTab(button.dataset.teamTab)));
+el("team-refresh").addEventListener("click",loadTeam);
+
+const reportTabs=["resumo","mensal","anual","comercial"];
+function setReportTab(tab){
+  document.querySelectorAll(".report-subnav-button").forEach(button=>button.classList.toggle("active",button.dataset.reportTab===tab));
+  reportTabs.forEach(key=>el("reports-"+key+"-panel").classList.toggle("hidden",key!==tab));
+  if(tab==="mensal")loadMonthlyReports();if(tab==="anual")loadAnnualReports();if(tab==="comercial")loadCommercialReports();
+}
+async function loadReports(){await Promise.all([loadReportSummary(),loadMonthlyReports(),loadAnnualReports(),loadCommercialReports()]);}
+async function loadReportSummary(){
+  const {data,error}=await client().from("vw_dashboard_resumo_geral").select("eventos_concluidos,pessoas_atendidas,valor_recebido,lucro_operacional").limit(1).maybeSingle();
+  if(error){setMessage("reports-message","Não foi possível carregar o resumo geral.");console.error("Resumo relatórios:",error);return;}
+  const row=data||{};el("report-events").textContent=number(row.eventos_concluidos);el("report-people").textContent=number(row.pessoas_atendidas);el("report-received").textContent=money(row.valor_recebido);el("report-profit").textContent=money(row.lucro_operacional);
+}
+async function loadMonthlyReports(){
+  const body=el("reports-monthly-table");if(!body)return;emptyRow(body,10,"Carregando dados mensais…");
+  const {data,error}=await client().from("vw_dashboard_mensal").select("periodo,quantidade_eventos,eventos_concluidos,pessoas_atendidas,valor_contratado,valor_recebido,valor_pendente,custo_total,lucro_operacional,margem_percentual").order("periodo",{ascending:false}).limit(120);
+  if(error){emptyRow(body,10,"Não foi possível carregar dados mensais.");console.error("Relatório mensal:",error);return;}
+  if(!data?.length){emptyRow(body,10,"Sem dados mensais.");return;}body.replaceChildren();data.forEach(row=>{const tr=document.createElement("tr");cell(tr,formatDate(row.periodo));cell(tr,number(row.quantidade_eventos));cell(tr,number(row.eventos_concluidos));cell(tr,number(row.pessoas_atendidas));cell(tr,money(row.valor_contratado));cell(tr,money(row.valor_recebido));cell(tr,money(row.valor_pendente));cell(tr,money(row.custo_total));cell(tr,money(row.lucro_operacional));cell(tr,percent(row.margem_percentual));body.append(tr);});
+}
+async function loadAnnualReports(){
+  const body=el("reports-annual-table");if(!body)return;emptyRow(body,10,"Carregando dados anuais…");
+  const {data,error}=await client().from("vw_dashboard_anual").select("ano,quantidade_eventos,eventos_concluidos,pessoas_atendidas,valor_contratado,valor_recebido,valor_pendente,custo_total,lucro_operacional,margem_percentual").order("ano",{ascending:false}).limit(30);
+  if(error){emptyRow(body,10,"Não foi possível carregar dados anuais.");console.error("Relatório anual:",error);return;}
+  if(!data?.length){emptyRow(body,10,"Sem dados anuais.");return;}body.replaceChildren();data.forEach(row=>{const tr=document.createElement("tr");cell(tr,row.ano);cell(tr,number(row.quantidade_eventos));cell(tr,number(row.eventos_concluidos));cell(tr,number(row.pessoas_atendidas));cell(tr,money(row.valor_contratado));cell(tr,money(row.valor_recebido));cell(tr,money(row.valor_pendente));cell(tr,money(row.custo_total));cell(tr,money(row.lucro_operacional));cell(tr,percent(row.margem_percentual));body.append(tr);});
+}
+async function loadCommercialReports(){
+  const [monthly,annual]=await Promise.all([
+    client().from("vw_dashboard_comercial_mensal").select("periodo,total_leads,leads_convertidos,total_orcamentos,valor_total_orcamentos,taxa_conversao_percentual").order("periodo",{ascending:false}).limit(120),
+    client().from("vw_dashboard_comercial_anual").select("ano,total_leads,leads_convertidos,total_orcamentos,valor_total_orcamentos,taxa_conversao_percentual").order("ano",{ascending:false}).limit(30)
+  ]);
+  const monthlyBody=el("reports-commercial-monthly-table"),annualBody=el("reports-commercial-annual-table");
+  if(monthly.error||annual.error){emptyRow(monthlyBody,6,"Não foi possível carregar o relatório comercial mensal.");emptyRow(annualBody,6,"Não foi possível carregar o relatório comercial anual.");setMessage("reports-message","Confira as views comerciais e suas permissões.");console.error("Relatórios comerciais:",monthly.error||annual.error);return;}
+  const render=(body,rows,period)=>{if(!rows?.length){emptyRow(body,6,"Sem dados comerciais.");return;}body.replaceChildren();rows.forEach(row=>{const tr=document.createElement("tr");cell(tr,period==="ano"?row.ano:formatDate(row.periodo));cell(tr,number(row.total_leads));cell(tr,number(row.leads_convertidos));cell(tr,number(row.total_orcamentos));cell(tr,money(row.valor_total_orcamentos));cell(tr,percent(row.taxa_conversao_percentual));body.append(tr);});};
+  render(monthlyBody,monthly.data,"mes");render(annualBody,annual.data,"ano");
+}
+document.querySelectorAll(".report-subnav-button").forEach(button=>button.addEventListener("click",()=>setReportTab(button.dataset.reportTab)));
+el("reports-refresh").addEventListener("click",loadReports);
+
+document.querySelectorAll("[data-finance-tab]").forEach(button=>button.classList.toggle("active",button.dataset.financeTab===tab));
   financeTabs.forEach(key=>el("finance-"+key+"-panel").classList.toggle("hidden",key!==tab));
   if(tab==="resumo")loadFinanceSummary();
   if(tab==="recebimentos")loadPayments();
