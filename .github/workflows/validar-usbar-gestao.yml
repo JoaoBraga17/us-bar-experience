@@ -32,3 +32,5 @@ jobs:
           node --check js/drinks.js
           node --check js/supabase-public.js
           node gestao/scripts/validar-html-ids.mjs
+          node -e "JSON.parse(require('node:fs').readFileSync('gestao/manifest.webmanifest','utf8'))"
+          test -s gestao/icons/usbar-app.svg
