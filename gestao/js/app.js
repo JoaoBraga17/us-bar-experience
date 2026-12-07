@@ -48,6 +48,11 @@ const client=()=>window.usbarSupabase;
 const el=id=>document.getElementById(id);
 const formData=form=>Object.fromEntries(new FormData(form).entries());
 const dateOnly=value=>value?String(value).slice(0,10):"—";
+function localDateISO(value=new Date()){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(value);
+  const date=Object.fromEntries(parts.filter(part=>part.type!=="literal").map(part=>[part.type,part.value]));
+  return `${date.year}-${date.month}-${date.day}`;
+}
 
 function showLogin(message=""){loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
 function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";}
@@ -299,7 +304,7 @@ async function registerTeamPayment(row){
   const value=Number(amount.replace(",", "."));if(!Number.isFinite(value)||value<=0||value>due){alert("Informe um valor válido, maior que zero e até o saldo pendente.");return;}
   const method=window.prompt("Forma de pagamento (Pix, dinheiro, transferência...)");if(method===null)return;
   const total=Number(row.valor_pago||0)+value,paid=total>=Number(row.valor_combinado||0);
-  const {error}=await client().from("equipe_eventos").update({valor_pago:total,data_pagamento:new Date().toISOString().slice(0,10),forma_pagamento:method.trim()||null,status_pagamento:paid?"pago":"pendente"}).eq("id",row.id);
+  const {error}=await client().from("equipe_eventos").update({valor_pago:total,data_pagamento:localDateISO(),forma_pagamento:method.trim()||null,status_pagamento:paid?"pago":"pendente"}).eq("id",row.id);
   if(error){setMessage("team-assignments-message","Não foi possível registrar o pagamento.");console.error("Pagamento equipe:",error);return;}
   await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
 }
@@ -395,7 +400,7 @@ async function loadFinanceSummary(){
     client().from("despesas").select("valor").limit(1000)
   ]);
   if(payments.error||expenses.error){message.textContent="Não foi possível carregar o resumo financeiro. Confira as permissões das tabelas.";console.error("Resumo financeiro:",payments.error||expenses.error);return;}
-  const today=new Date().toISOString().slice(0,10),rows=payments.data||[],expenseRows=expenses.data||[];
+  const today=localDateISO(),rows=payments.data||[],expenseRows=expenses.data||[];
   const received=rows.filter(row=>row.status==="pago").reduce((sum,row)=>sum+Number(row.valor||0),0);
   const pending=rows.filter(row=>row.status==="pendente").reduce((sum,row)=>sum+Number(row.valor||0),0);
   const overdue=rows.filter(row=>row.status==="pendente"&&row.data_vencimento&&row.data_vencimento<today).reduce((sum,row)=>sum+Number(row.valor||0),0);
@@ -422,7 +427,7 @@ async function loadPayments(){
 }
 async function markPaymentAsPaid(paymentId){
   if(!window.confirm("Confirmar que este recebimento foi pago?"))return;
-  const {error}=await client().from("pagamentos").update({status:"pago",data_pagamento:new Date().toISOString().slice(0,10)}).eq("id",paymentId);
+  const {error}=await client().from("pagamentos").update({status:"pago",data_pagamento:localDateISO()}).eq("id",paymentId);
   if(error){setMessage("payments-message","Não foi possível atualizar o recebimento.");console.error("Atualizar pagamento:",error);return;}
   setMessage("payments-message","Recebimento atualizado como pago.");await Promise.all([loadPayments(),loadFinanceSummary()]);
 }
