@@ -175,3 +175,77 @@
 @media(max-width:640px) {
   .privacy-toggle { min-width: 176px; min-height: 36px; padding: 9px 14px; }
 }
+
+
+
+/* Acabamento dos campos, tabelas e paineis */
+.data-form input,
+.data-form select,
+.data-form textarea,
+.login-card input {
+  border-radius: 9px;
+  border-color: rgba(197,164,90,.24);
+  background-color: #14130f;
+  color: var(--sand);
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.data-form input:hover,
+.data-form select:hover,
+.data-form textarea:hover,
+.login-card input:hover {
+  border-color: rgba(197,164,90,.48);
+}
+.data-form input:focus,
+.data-form select:focus,
+.data-form textarea:focus,
+.login-card input:focus {
+  border-color: var(--gold);
+  background-color: #17150f;
+  box-shadow: 0 0 0 3px rgba(197,164,90,.09);
+  outline: none;
+}
+.data-form input::placeholder,
+.data-form textarea::placeholder,
+.login-card input::placeholder {
+  color: #777166;
+}
+.data-form select {
+  color-scheme: dark;
+  cursor: pointer;
+}
+.data-form input:disabled,
+.data-form select:disabled,
+.data-form textarea:disabled,
+.login-card input:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.data-form textarea { min-height: 76px; line-height: 1.5; }
+.data-form label { line-height: 1.45; }
+.table-wrap table tbody tr {
+  transition: background-color .16s ease;
+}
+.table-wrap table tbody tr:hover {
+  background: rgba(197,164,90,.045);
+}
+th { white-space: nowrap; }
+td { vertical-align: middle; }
+.panel {
+  box-shadow: 0 8px 24px rgba(0,0,0,.10);
+}
+.kpi-card {
+  transition: border-color .18s ease, transform .18s ease;
+}
+.kpi-card:hover {
+  border-color: rgba(197,164,90,.42);
+  transform: translateY(-2px);
+}
+.status-pill { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
