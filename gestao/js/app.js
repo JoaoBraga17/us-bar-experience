@@ -115,7 +115,7 @@ function showRecordDetails(panelId,titleId,contentId,title,fields){
 }
 function showLeadDetails(lead){
   showRecordDetails("lead-detail-panel","lead-detail-title","lead-detail-content",lead.nome_contato,[
-    ["Telefone",lead.telefone],["E-mail",lead.email],["Tipo de evento",lead.tipo_evento],["Data prevista",formatDate(lead.data_evento)],["Convidados",lead.quantidade_convidados?number(lead.quantidade_convidados):"Não informado"],["Status",lead.status],["Origem",lead.origem],["Cliente vinculado",lead.cliente_id?"Sim":"Não"],["Recebido em",lead.criado_em?new Date(lead.criado_em).toLocaleString("pt-BR"):"—"],["Convertido em",lead.convertido_em?new Date(lead.convertido_em).toLocaleString("pt-BR"):"—"],["Observações",lead.observacoes]
+    ["Telefone",lead.telefone],["E-mail",lead.email],["Tipo de evento",lead.tipo_evento],["Data prevista",formatDate(lead.data_evento)],["Convidados",lead.quantidade_convidados?number(lead.quantidade_convidados):"Não informado"],["Status",lead.status],["Origem",lead.origem],["Quem indicou",lead.indicado_por],["Cliente vinculado",lead.cliente_id?"Sim":"Não"],["Recebido em",lead.criado_em?new Date(lead.criado_em).toLocaleString("pt-BR"):"—"],["Convertido em",lead.convertido_em?new Date(lead.convertido_em).toLocaleString("pt-BR"):"—"],["Observações",lead.observacoes]
   ]);
 }
 function showQuoteDetails(quote){
@@ -125,7 +125,7 @@ function showQuoteDetails(quote){
 }
 async function loadLeads(){
   const body=el("leads-table");emptyRow(body,6,"Carregando contatos…");setMessage("leads-message","");
-  const {data,error}=await client().from("leads").select("id,nome_contato,telefone,email,tipo_evento,data_evento,quantidade_convidados,status,cliente_id,origem,observacoes,criado_em,convertido_em").order("criado_em",{ascending:false}).limit(100);
+  const {data,error}=await client().from("leads").select("id,nome_contato,telefone,email,tipo_evento,data_evento,quantidade_convidados,status,cliente_id,origem,indicado_por,observacoes,criado_em,convertido_em").order("criado_em",{ascending:false}).limit(100);
   if(error){emptyRow(body,6,"Não foi possível carregar os leads.");setMessage("leads-message","Confira as permissões da tabela leads.");console.error("Leads:",error);return;}
   if(!data.length){emptyRow(body,6,"Nenhum lead cadastrado. Use o formulário acima para começar.");populateLeadOptions([]);return;}body.replaceChildren();
   data.forEach(lead=>{const tr=document.createElement("tr");cell(tr,lead.nome_contato);cell(tr,lead.telefone);cell(tr,lead.tipo_evento);cell(tr,formatDate(lead.data_evento));cell(tr,lead.status);const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Ver histórico";button.addEventListener("click",()=>showLeadDetails(lead));action.append(button);body.append(tr);});populateLeadOptions(data);
@@ -155,13 +155,14 @@ async function approveQuote(id,button){
 }
 
 el("client-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar cliente");const payload={nome:v.nome.trim(),telefone:v.telefone.trim()||null,email:v.email.trim()||null,observacoes:v.observacoes.trim()||null};const {error}=await client().from("clientes").insert(payload);setBusy(button,false,"Salvar cliente");if(error){setMessage("client-form-message","Não foi possível salvar o cliente. Revise os dados e permissões.");console.error("Salvar cliente:",error);return;}form.reset();setMessage("client-form-message","Cliente salvo.");await loadClients();});
+el("lead-origin").addEventListener("change",event=>{el("indicated-by-field").classList.toggle("hidden",event.target.value!=="Indicação");});
 el("lead-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget;const values=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar lead");setMessage("lead-form-message","");
-  const payload={nome_contato:values.nome_contato.trim(),telefone:values.telefone.trim()||null,email:values.email.trim()||null,tipo_evento:values.tipo_evento.trim()||null,data_evento:values.data_evento||null,quantidade_convidados:values.quantidade_convidados?Number(values.quantidade_convidados):null,origem:values.origem.trim()||"US Bar",observacoes:values.observacoes.trim()||null};
+  const payload={nome_contato:values.nome_contato.trim(),telefone:values.telefone.trim()||null,email:values.email.trim()||null,tipo_evento:values.tipo_evento.trim()||null,data_evento:values.data_evento||null,quantidade_convidados:values.quantidade_convidados?Number(values.quantidade_convidados):null,origem:values.origem,indicado_por:values.origem==="Indicação"?(values.indicado_por.trim()||null):null,observacoes:values.observacoes.trim()||null};
   const {error}=await client().from("leads").insert(payload);
   setBusy(button,false,"Salvar lead");
   if(error){setMessage("lead-form-message","Não foi possível salvar o lead. Revise os campos e permissões.");console.error("Salvar lead:",error);return;}
-  form.reset();form.elements.origem.value="US Bar Experience";setMessage("lead-form-message","Lead salvo.");await loadLeads();
+  form.reset();form.elements.origem.value="US Bar Experience";el("indicated-by-field").classList.add("hidden");setMessage("lead-form-message","Lead salvo.");await loadLeads();
 });
 el("quote-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Criar orçamento");setMessage("quote-form-message","");
