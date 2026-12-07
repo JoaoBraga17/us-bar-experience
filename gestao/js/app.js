@@ -180,7 +180,7 @@ function renderEventsCalendar(){
     grid.append(cellEl);
   }
 }
-function loadEvents(){
+async function loadEvents(){
   const body=el("events-table");emptyRow(body,7,"Carregando eventos…");setMessage("events-message","");
   const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
   if(error){emptyRow(body,7,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
