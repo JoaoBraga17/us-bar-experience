@@ -317,16 +317,22 @@ botaoGerar.addEventListener("click", async function () {
         "Drinks sugeridos: " + (recomendados.map(function (drink) { return drink.nome; }).join(", ") || "Nenhum compatível")
     ].join("\n").slice(0, 1800);
     botaoGerar.disabled = true;
-    const envioLead = window.usbarPublicSupabase
-        ? await window.usbarPublicSupabase.rpc("usbar_site_criar_lead", {
-            p_nome_contato: nome,
-            p_tipo_evento: evento,
-            p_data_evento: data,
-            p_quantidade_convidados: Number(convidados),
-            p_observacoes: observacoesLead
-        })
-        : { error: new Error("Integração pública não configurada.") };
-    botaoGerar.disabled = false;
+    let envioLead = { error: new Error("Integração pública não configurada.") };
+    try {
+        if (window.usbarPublicSupabase) {
+            envioLead = await window.usbarPublicSupabase.rpc("usbar_site_criar_lead", {
+                p_nome_contato: nome,
+                p_tipo_evento: evento,
+                p_data_evento: data,
+                p_quantidade_convidados: Number(convidados),
+                p_observacoes: observacoesLead
+            });
+        }
+    } catch (error) {
+        envioLead = { error: error };
+    } finally {
+        botaoGerar.disabled = false;
+    }
     if (envioLead.error) {
         console.error("Cadastro de lead Experience:", envioLead.error);
         mensagem.textContent = "Não foi possível registrar seus dados automaticamente. Você ainda pode falar com nossa equipe pelo WhatsApp.";
