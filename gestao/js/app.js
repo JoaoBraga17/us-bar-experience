@@ -15,17 +15,17 @@ const dateOnly=value=>value?String(value).slice(0,10):"—";
 function showLogin(message=""){loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
 function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";}
 function showSection(name){
-  const sections=["inicio","eventos","comercial","estoque"];
+  const sections=["inicio","eventos","comercial","estoque","financeiro"];
   sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
   el("section-placeholder").classList.toggle("hidden",sections.includes(name));
-  el("section-estoque").classList.toggle("hidden",name!=="estoque");
   const labels={inicio:"Visão geral",eventos:"Eventos",comercial:"Comercial",estoque:"Estoque",financeiro:"Financeiro",equipe:"Equipe",relatorios:"Relatórios"};
   el("page-title").textContent=labels[name]||"Módulo";
-  el("placeholder-title").textContent=labels[name]||"Módulo";
+  if(!sections.includes(name))el("placeholder-title").textContent=labels[name]||"Módulo";
   document.querySelectorAll(".nav-item").forEach(button=>button.classList.toggle("active",button.dataset.section===name));
   if(name==="eventos")loadEvents();
   if(name==="comercial")loadCommercial();
   if(name==="estoque")loadStock();
+  if(name==="financeiro")loadFinance();
 }
 function formatDate(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T00:00:00");return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("pt-BR").format(date);}
 function formatMonth(value){if(!value)return "—";const date=new Date(String(value).slice(0,10)+"T12:00:00");return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat("pt-BR",{month:"short"}).format(date).replace(".","");}
@@ -156,6 +156,117 @@ async function approveQuote(id,button){
   setMessage("quotes-message","Orçamento aprovado. O evento foi criado ou já existia.");await Promise.all([loadQuotes(),loadEvents()]);
 }
 
+
+
+const financeTabs=["resumo","recebimentos","despesas","resultados"];
+let financeEvents=[];
+function setFinanceTab(tab){
+  document.querySelectorAll("[data-finance-tab]").forEach(button=>button.classList.toggle("active",button.dataset.financeTab===tab));
+  financeTabs.forEach(key=>el("finance-"+key+"-panel").classList.toggle("hidden",key!==tab));
+  if(tab==="resumo")loadFinanceSummary();
+  if(tab==="recebimentos")loadPayments();
+  if(tab==="despesas")loadExpenses();
+  if(tab==="resultados")loadFinanceResults();
+}
+function fillFinanceEventSelects(rows){
+  financeEvents=rows||[];
+  const label=row=>row.nome_evento+" — "+formatDate(row.data_evento);
+  ["payment-event","expense-event"].forEach(id=>{
+    const select=el(id),previous=select.value,empty=select.options[0];
+    select.replaceChildren(empty);
+    financeEvents.forEach(row=>{const option=document.createElement("option");option.value=row.id;option.textContent=label(row);select.append(option);});
+    if(financeEvents.some(row=>row.id===previous))select.value=previous;
+  });
+}
+async function loadFinanceEvents(){
+  const {data,error}=await client().from("eventos").select("id,nome_evento,data_evento").order("data_evento",{ascending:false}).limit(300);
+  if(error){console.error("Eventos para o financeiro:",error);return;}
+  fillFinanceEventSelects(data||[]);
+}
+async function loadFinance(){
+  if(!client())return;
+  await loadFinanceEvents();
+  await Promise.all([loadFinanceSummary(),loadPayments(),loadExpenses(),loadFinanceResults()]);
+}
+async function loadFinanceSummary(){
+  const message=el("finance-summary-message");if(!message)return;message.textContent="Carregando resumo…";
+  const [payments,expenses]=await Promise.all([
+    client().from("pagamentos").select("valor,status,data_vencimento").limit(1000),
+    client().from("despesas").select("valor").limit(1000)
+  ]);
+  if(payments.error||expenses.error){message.textContent="Não foi possível carregar o resumo financeiro. Confira as permissões das tabelas.";console.error("Resumo financeiro:",payments.error||expenses.error);return;}
+  const today=new Date().toISOString().slice(0,10),rows=payments.data||[],expenseRows=expenses.data||[];
+  const received=rows.filter(row=>row.status==="pago").reduce((sum,row)=>sum+Number(row.valor||0),0);
+  const pending=rows.filter(row=>row.status==="pendente").reduce((sum,row)=>sum+Number(row.valor||0),0);
+  const overdue=rows.filter(row=>row.status==="pendente"&&row.data_vencimento&&row.data_vencimento<today).reduce((sum,row)=>sum+Number(row.valor||0),0);
+  const expenseTotal=expenseRows.reduce((sum,row)=>sum+Number(row.valor||0),0);
+  el("finance-received").textContent=money(received);el("finance-pending").textContent=money(pending);el("finance-overdue").textContent=money(overdue);el("finance-expenses").textContent=money(expenseTotal);el("finance-cash-result").textContent=money(received-expenseTotal);message.textContent="";
+}
+async function loadPayments(){
+  const body=el("payments-table");if(!body)return;emptyRow(body,7,"Carregando recebimentos…");setMessage("payments-message","");
+  const {data,error}=await client().from("pagamentos").select("id,evento_id,descricao,valor,forma_pagamento,status,data_vencimento,data_pagamento,modalidade,parcela_numero,total_parcelas,referencia,observacoes,criado_em").order("data_vencimento",{ascending:true}).limit(500);
+  if(error){emptyRow(body,7,"Não foi possível carregar os recebimentos.");setMessage("payments-message","Confira as permissões da tabela pagamentos.");console.error("Recebimentos:",error);return;}
+  if(!data?.length){emptyRow(body,7,"Nenhum recebimento registrado.");return;}
+  const eventNames=new Map(financeEvents.map(row=>[row.id,row.nome_evento]));body.replaceChildren();
+  data.forEach(payment=>{
+    const tr=document.createElement("tr");cell(tr,payment.descricao);cell(tr,eventNames.get(payment.evento_id)||"—");cell(tr,formatDate(payment.data_vencimento));cell(tr,money(payment.valor));
+    cell(tr,payment.modalidade==="parcela"?String(payment.parcela_numero)+"/"+String(payment.total_parcelas):"Avulso");
+    const statusCell=cell(tr,payment.status);statusCell.firstChild?.classList?.add("status-pill");
+    const action=cell(tr,"");
+    if(payment.status==="pendente"){
+      const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Marcar como pago";
+      button.addEventListener("click",()=>markPaymentAsPaid(payment.id));action.append(button);
+    }else action.textContent="—";
+    body.append(tr);
+  });
+}
+async function markPaymentAsPaid(paymentId){
+  if(!window.confirm("Confirmar que este recebimento foi pago?"))return;
+  const {error}=await client().from("pagamentos").update({status:"pago",data_pagamento:new Date().toISOString().slice(0,10)}).eq("id",paymentId);
+  if(error){setMessage("payments-message","Não foi possível atualizar o recebimento.");console.error("Atualizar pagamento:",error);return;}
+  setMessage("payments-message","Recebimento atualizado como pago.");await Promise.all([loadPayments(),loadFinanceSummary()]);
+}
+async function loadExpenses(){
+  const body=el("expenses-table");if(!body)return;emptyRow(body,6,"Carregando despesas…");setMessage("expenses-message","");
+  const {data,error}=await client().from("despesas").select("id,evento_id,categoria,descricao,valor,data_despesa,forma_pagamento,observacoes,criado_em").order("data_despesa",{ascending:false}).limit(500);
+  if(error){emptyRow(body,6,"Não foi possível carregar as despesas.");setMessage("expenses-message","Confira as permissões da tabela despesas.");console.error("Despesas:",error);return;}
+  if(!data?.length){emptyRow(body,6,"Nenhuma despesa registrada.");return;}
+  const eventNames=new Map(financeEvents.map(row=>[row.id,row.nome_evento]));body.replaceChildren();
+  data.forEach(expense=>{const tr=document.createElement("tr");cell(tr,formatDate(expense.data_despesa));cell(tr,expense.categoria);cell(tr,expense.descricao);cell(tr,eventNames.get(expense.evento_id)||"Despesa geral");cell(tr,expense.forma_pagamento);cell(tr,money(expense.valor));body.append(tr);});
+}
+async function loadFinanceResults(){
+  const body=el("finance-results-table");if(!body)return;emptyRow(body,8,"Carregando resultados…");setMessage("finance-results-message","");
+  const {data,error}=await client().from("vw_dashboard_eventos").select("evento_id,nome_evento,data_evento,valor_contratado,valor_recebido,saldo_a_receber,custo_total,lucro_operacional,margem_percentual").order("data_evento",{ascending:false}).limit(300);
+  if(error){emptyRow(body,8,"Não foi possível carregar os resultados.");setMessage("finance-results-message","Confira a view vw_dashboard_eventos e suas permissões.");console.error("Resultados por evento:",error);return;}
+  if(!data?.length){emptyRow(body,8,"Nenhum evento com resultado disponível.");return;}
+  body.replaceChildren();data.forEach(row=>{const tr=document.createElement("tr");cell(tr,row.nome_evento);cell(tr,formatDate(row.data_evento));cell(tr,money(row.valor_contratado));cell(tr,money(row.valor_recebido));cell(tr,money(row.saldo_a_receber));cell(tr,money(row.custo_total));cell(tr,money(row.lucro_operacional));cell(tr,percent(row.margem_percentual));body.append(tr);});
+}
+el("payment-modality").addEventListener("change",event=>{
+  const installment=event.target.value==="parcela";
+  el("payment-installment-number-field").classList.toggle("hidden",!installment);
+  el("payment-installment-total-field").classList.toggle("hidden",!installment);
+  el("payment-form").elements.parcela_numero.required=installment;
+  el("payment-form").elements.total_parcelas.required=installment;
+});
+el("payment-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Registrar recebimento");setMessage("payment-form-message","");
+  const modality=v.modalidade,installment=modality==="parcela",part=installment?Number(v.parcela_numero):null,total=installment?Number(v.total_parcelas):null;
+  if(installment&&(!Number.isInteger(part)||!Number.isInteger(total)||part<1||total<1||part>total)){setBusy(button,false,"Registrar recebimento");setMessage("payment-form-message","Confira o número e o total de parcelas.");return;}
+  const payload={evento_id:v.evento_id||null,descricao:v.descricao.trim(),valor:Number(v.valor),forma_pagamento:v.forma_pagamento.trim()||null,status:"pendente",data_vencimento:v.data_vencimento||null,modalidade,parcela_numero:part,total_parcelas:total,referencia:v.referencia.trim()||null,observacoes:v.observacoes.trim()||null};
+  const {error}=await client().from("pagamentos").insert(payload);setBusy(button,false,"Registrar recebimento");
+  if(error){setMessage("payment-form-message","Não foi possível registrar o recebimento. Revise os dados e permissões.");console.error("Novo recebimento:",error);return;}
+  form.reset();el("payment-modality").value="avulso";el("payment-installment-number-field").classList.add("hidden");el("payment-installment-total-field").classList.add("hidden");form.elements.parcela_numero.required=false;form.elements.total_parcelas.required=false;
+  setMessage("payment-form-message","Recebimento previsto registrado.");await Promise.all([loadPayments(),loadFinanceSummary()]);
+});
+el("expense-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar despesa");
+  const payload={evento_id:v.evento_id||null,categoria:v.categoria.trim(),descricao:v.descricao.trim(),valor:Number(v.valor),data_despesa:v.data_despesa,forma_pagamento:v.forma_pagamento.trim()||null,observacoes:v.observacoes.trim()||null};
+  const {error}=await client().from("despesas").insert(payload);setBusy(button,false,"Salvar despesa");
+  if(error){setMessage("expense-form-message","Não foi possível salvar a despesa. Revise os dados e permissões.");console.error("Nova despesa:",error);return;}
+  form.reset();setMessage("expense-form-message","Despesa registrada.");await Promise.all([loadExpenses(),loadFinanceSummary()]);
+});
+document.querySelectorAll("[data-finance-tab]").forEach(button=>button.addEventListener("click",()=>setFinanceTab(button.dataset.financeTab)));
+el("finance-refresh").addEventListener("click",loadFinance);
 
 const stockTabs=["produtos","fornecedores","compras","movimentacoes"];
 let stockProducts=[],stockSuppliers=[];
