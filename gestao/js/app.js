@@ -139,7 +139,7 @@ async function showEventDetails(eventId){
     ["Margem operacional",percent(data.margem_percentual)]
   ].forEach((metric,index)=>addDetailMetric(content,metric[0],metric[1],index===12));
 }
-async let eventsCalendarRows=[];
+let eventsCalendarRows=[];
 let eventsCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const calendarWeekdays=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 function renderEventsCalendar(){
