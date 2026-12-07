@@ -2,6 +2,32 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync("gestao/index.html", "utf8");
 const js = readFileSync("gestao/js/app.js", "utf8");
+const css = readFileSync("gestao/css/style.css", "utf8");
+const manifestPath = "gestao/manifest.webmanifest";
+const iconPath = "gestao/icons/usbar-app.svg";
+const manifestIssues = [];
+try {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  if (manifest.display !== "standalone") manifestIssues.push("manifest: display deve ser standalone");
+  if (manifest.start_url !== "./" || manifest.scope !== "./") manifestIssues.push("manifest: start_url e scope devem permanecer na raiz da Gestão");
+  if (!Array.isArray(manifest.icons) || !manifest.icons.some((icon) => icon.src === "./icons/usbar-app.svg")) {
+    manifestIssues.push("manifest: ícone da Gestão não declarado");
+  }
+  const icon = readFileSync(iconPath, "utf8");
+  if (!/<svg\\b/.test(icon) || !/viewBox=/.test(icon)) manifestIssues.push("ícone: SVG inválido ou sem viewBox");
+} catch (error) {
+  manifestIssues.push("manifesto/ícone: " + error.message);
+}
+if (!/<meta\\s+name="viewport"\\s+content="width=device-width,\\s*initial-scale=1\\.0"/i.test(html)) {
+  manifestIssues.push("HTML: viewport móvel ausente ou inválido");
+}
+if (!/<link\\s+rel="manifest"\\s+href="\\.\\/manifest\\.webmanifest"/i.test(html)) {
+  manifestIssues.push("HTML: manifesto PWA não vinculado");
+}
+if (!/@media\\s*\\(max-width:\\s*640px\\)/i.test(css)) {
+  manifestIssues.push("CSS: regra principal para telas móveis ausente");
+}
+
 
 const htmlIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const idSet = new Set(htmlIds);
@@ -51,11 +77,11 @@ for (const config of supabaseConfigs) {
   }
 }
 
-if (duplicates.length || missing.length || unsafe.length || credentialIssues.length) {
+if (duplicates.length || missing.length || unsafe.length || credentialIssues.length || manifestIssues.length) {
   if (duplicates.length) console.error("IDs duplicados no HTML:", duplicates.join(", "));
   if (missing.length) console.error("IDs usados no JavaScript e ausentes no HTML:", missing.join(", "));
   if (unsafe.length) console.error("Padrões inseguros encontrados no JavaScript:", unsafe.join(", "));
-  if (credentialIssues.length) console.error("Problemas nas chaves frontend do Supabase:", credentialIssues.join("; "));
+  if (credentialIssues.length) console.error("Problemas nas chaves frontend do Supabase:", credentialIssues.join("; "));\n  if (manifestIssues.length) console.error("Problemas de acesso móvel/PWA:", manifestIssues.join("; "));
   process.exit(1);
 }
 
