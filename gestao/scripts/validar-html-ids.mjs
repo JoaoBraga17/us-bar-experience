@@ -14,17 +14,17 @@ try {
     manifestIssues.push("manifest: ícone da Gestão não declarado");
   }
   const icon = readFileSync(iconPath, "utf8");
-  if (!/<svg\\b/.test(icon) || !/viewBox=/.test(icon)) manifestIssues.push("ícone: SVG inválido ou sem viewBox");
+  if (!/<svg\b/.test(icon) || !/viewBox=/.test(icon)) manifestIssues.push("ícone: SVG inválido ou sem viewBox");
 } catch (error) {
   manifestIssues.push("manifesto/ícone: " + error.message);
 }
-if (!/<meta\\s+name="viewport"\\s+content="width=device-width,\\s*initial-scale=1\\.0"/i.test(html)) {
+if (!/<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1\.0"/i.test(html)) {
   manifestIssues.push("HTML: viewport móvel ausente ou inválido");
 }
-if (!/<link\\s+rel="manifest"\\s+href="\\.\\/manifest\\.webmanifest"/i.test(html)) {
+if (!/<link\s+rel="manifest"\s+href="\.\\/manifest\.webmanifest"/i.test(html)) {
   manifestIssues.push("HTML: manifesto PWA não vinculado");
 }
-if (!/@media\\s*\\(max-width:\\s*640px\\)/i.test(css)) {
+if (!/@media\s*\\(max-width:\s*640px\\)/i.test(css)) {
   manifestIssues.push("CSS: regra principal para telas móveis ausente");
 }
 
@@ -51,7 +51,7 @@ const supabaseConfigs = [
 const credentialIssues = [];
 for (const config of supabaseConfigs) {
   const source = readFileSync(config.path, "utf8");
-  const assignment = source.match(new RegExp(config.variable + "\\s*=\\s*([^;]+)"));
+  const assignment = source.match(new RegExp(config.variable + "\s*=\s*([^;]+)"));
   const rawValue = assignment?.[1]?.trim() || "";
   const key = rawValue.startsWith("\"") && rawValue.endsWith("\"") ? rawValue.slice(1, -1) : "";
   if (!key || key.includes("COLE_AQUI")) {
