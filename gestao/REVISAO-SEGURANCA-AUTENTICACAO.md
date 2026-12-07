@@ -74,3 +74,33 @@ Após importar o schema e configurar um usuário administrador fictício e outro
 - Nenhum SQL foi executado.
 - Nenhuma permissão, política, função ou chave foi alterada.
 - As conclusões sobre RLS e grants precisam ser confirmadas com a auditoria completa executada no projeto descartável.
+
+
+## Revisão complementar — formulário público Experience
+
+Arquivo analisado: `js/app.js` e função `gestao/sql/integracao_experience_leads.sql`.
+
+### Pontos positivos observados
+- O site chama uma RPC dedicada; não recebe permissão direta de INSERT na tabela `leads`.
+- A função fixa a origem como `US Bar Experience` e status como `novo`.
+- A função valida nome, tipo de evento, quantidade de convidados e tamanho das observações.
+- EXECUTE é revogado de PUBLIC e authenticated e concedido somente a anon.
+- O `search_path` da função é fixado em `pg_catalog, public`, e as tabelas são qualificadas com schema.
+
+### Risco — abuso automatizado da RPC pública
+Como a RPC pode ser chamada pela role `anon`, um visitante ou script automatizado pode enviar muitos leads. Validação de campos não é limitação de frequência. Não foi identificado mecanismo de rate limit, CAPTCHA ou proteção equivalente no fluxo analisado.
+
+**Ação necessária antes de abrir amplamente o site:** escolher proteção antiabuso adequada (por exemplo, CAPTCHA validado no servidor e rate limit por IP/origem numa camada confiável). Não confiar em bloqueio JavaScript no navegador, pois pode ser contornado. Evitar armazenar IP bruto sem necessidade e definir retenção mínima, considerando LGPD.
+
+### Risco — botão pode permanecer desabilitado após exceção
+O frontend desabilita o botão antes do `await rpc(...)` e reabilita depois. Se a chamada lançar exceção inesperada, a linha de reabilitação não será executada.
+
+**Correção necessária:** envolver o envio em `try/catch/finally`, reabilitando o botão sempre e exibindo mensagem neutra ao visitante. Não exibir detalhes internos do banco.
+
+### Regras adicionais a validar
+- Definir política para datas passadas, futuras e limites de convidados coerentes com a operação.
+- Verificar se o tipo de evento enviado pelo formulário corresponde exatamente à allowlist do banco.
+- Manter as observações sem dados sensíveis desnecessários; informar ao visitante a finalidade do registro e a política de privacidade.
+- Considerar idempotência/controle de duplicidade para duplo clique e reenvio, sem bloquear contatos legítimos.
+
+**Status:** achados documentados. Nenhum CAPTCHA, serviço externo, migration ou alteração de banco foi aplicado.
