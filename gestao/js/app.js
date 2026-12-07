@@ -569,8 +569,6 @@ document.addEventListener("keydown",event=>{
     const panel=el(id);
     if(panel&&!panel.classList.contains("hidden")){
       panel.classList.add("hidden");
-      const trigger=document.querySelector(`[data-open-detail="${id}"]`);
-      trigger?.focus();
     }
   });
 });
