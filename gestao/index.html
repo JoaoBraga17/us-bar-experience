@@ -51,11 +51,12 @@
       <div class="main-area">
         <header class="topbar">
           <div>
-            <p class="eyebrow">US BAR EXPERIENCE • ADMINISTRAÇÃO</p>
+            <p class="eyebrow">US BAR • ADMINISTRAÇÃO</p>
             <h1 id="page-title">Visão geral</h1>
           </div>
           <span class="access-label">AMBIENTE RESTRITO</span>
         </header>
+
         <section id="section-inicio" class="content-section">
           <div class="welcome-row">
             <div><h2>Resumo da operação</h2><p class="muted">Indicadores consolidados do negócio.</p></div>
@@ -67,17 +68,36 @@
             <article class="kpi-card"><span>Valor recebido</span><strong id="kpi-received">—</strong><small>Pagamentos registrados como pagos</small></article>
             <article class="kpi-card"><span>Lucro operacional</span><strong id="kpi-profit">—</strong><small>Recebimentos menos custos</small></article>
           </div>
-          <article class="panel">
-            <div class="panel-heading"><div><h2>Próximos módulos</h2><p class="muted">A estrutura será liberada por etapas.</p></div></div>
-            <div class="module-grid">
-              <div class="module-tile"><span class="module-icon">01</span><div><strong>Eventos</strong><p>Agenda, dados e fechamento.</p></div></div>
-              <div class="module-tile"><span class="module-icon">02</span><div><strong>Comercial</strong><p>Leads, clientes e orçamentos.</p></div></div>
-              <div class="module-tile"><span class="module-icon">03</span><div><strong>Estoque</strong><p>Produtos, compras e consumo.</p></div></div>
-              <div class="module-tile"><span class="module-icon">04</span><div><strong>Financeiro</strong><p>Receitas, custos e pagamentos.</p></div></div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><h2>Movimento financeiro</h2><p class="muted">Últimos seis períodos disponíveis.</p></div></div>
+              <div id="monthly-chart" class="monthly-chart"><p class="empty-state">Os dados aparecerão após a conexão.</p></div>
+              <div class="chart-legend"><span><i class="legend-received"></i> Recebido</span><span><i class="legend-cost"></i> Custos</span></div>
+            </article>
+            <article class="panel commercial-panel">
+              <div class="panel-heading"><div><h2>Comercial</h2><p class="muted">Indicadores do período mais recente.</p></div></div>
+              <div class="commercial-stats">
+                <div><span>Leads recebidos</span><strong id="commercial-leads">—</strong></div>
+                <div><span>Leads convertidos</span><strong id="commercial-converted">—</strong></div>
+                <div><span>Orçamentos</span><strong id="commercial-quotes">—</strong></div>
+                <div><span>Taxa de conversão</span><strong id="commercial-rate">—</strong></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel events-panel">
+            <div class="panel-heading"><div><h2>Eventos recentes</h2><p class="muted">Acompanhamento dos registros mais recentes.</p></div><span class="table-note">Dados do Supabase</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Evento</th><th>Data</th><th>Convidados</th><th>Status</th><th>Recebido</th><th>Resultado</th></tr></thead>
+                <tbody id="recent-events"><tr><td colspan="6" class="empty-state">Os eventos aparecerão após a conexão.</td></tr></tbody>
+              </table>
             </div>
           </article>
           <p id="dashboard-message" class="message" role="status"></p>
         </section>
+
         <section id="section-placeholder" class="content-section hidden">
           <article class="panel placeholder-panel"><p class="eyebrow">MÓDULO EM CONSTRUÇÃO</p><h2 id="placeholder-title">Em breve</h2><p class="muted">Esta área será implementada na próxima etapa da US Bar Gestão.</p></article>
         </section>
