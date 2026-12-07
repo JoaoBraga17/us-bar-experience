@@ -3,7 +3,37 @@ const dashboardView=document.getElementById("dashboard-view");
 const loginForm=document.getElementById("login-form");
 const loginMessage=document.getElementById("login-message");
 const dashboardMessage=document.getElementById("dashboard-message");
+let financialValuesHidden=false;
+const privateTextOriginals=new WeakMap();
 const money=value=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(value)||0);
+function processPrivateText(node){
+  if(node.nodeType===Node.TEXT_NODE){
+    if(financialValuesHidden&&/R\$\s*[\d.,]+/i.test(node.nodeValue||"")){
+      if(!privateTextOriginals.has(node))privateTextOriginals.set(node,node.nodeValue);
+      node.nodeValue="R$ •••••";
+    }else if(!financialValuesHidden&&privateTextOriginals.has(node)){
+      node.nodeValue=privateTextOriginals.get(node);
+      privateTextOriginals.delete(node);
+    }
+    return;
+  }
+  node.childNodes?.forEach(processPrivateText);
+}
+function syncFinancialPrivacy(){
+  const walker=document.createTreeWalker(dashboardView,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode()))processPrivateText(node);
+  const button=el("privacy-toggle");
+  if(button){
+    button.textContent=financialValuesHidden?"◉ Mostrar valores":"◉ Ocultar valores";
+    button.setAttribute("aria-pressed",String(financialValuesHidden));
+  }
+}
+const privacyObserver=new MutationObserver(records=>{
+  if(!financialValuesHidden)return;
+  records.forEach(record=>record.addedNodes.forEach(processPrivateText));
+});
+privacyObserver.observe(dashboardView,{childList:true,subtree:true});
 const number=value=>new Intl.NumberFormat("pt-BR").format(Number(value)||0);
 const percent=value=>`${(Number(value)||0).toLocaleString("pt-BR",{maximumFractionDigits:1})}%`;
 const safeText=value=>value===null||value===undefined||value===""?"—":String(value);
@@ -523,6 +553,11 @@ el("quote-detail-close").addEventListener("click",()=>el("quote-detail-panel").c
 el("refresh-button").addEventListener("click",loadDashboard);
 el("logout-button").addEventListener("click",async()=>{if(client())await client().auth.signOut();showLogin("Sessão encerrada.");});
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
+document.querySelectorAll("[data-home-nav]").forEach(button=>button.addEventListener("click",()=>showSection("inicio")));
+el("privacy-toggle").addEventListener("click",()=>{
+  financialValuesHidden=!financialValuesHidden;
+  syncFinancialPrivacy();
+});
 loginForm.addEventListener("submit",async event=>{
   event.preventDefault();if(!client()){showLogin("Configure a chave publishable/anon do Supabase antes de entrar.");return;}
   const button=loginForm.querySelector("button[type=submit]");button.disabled=true;button.textContent="Entrando…";
