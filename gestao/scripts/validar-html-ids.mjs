@@ -24,7 +24,7 @@ if (!/<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1\.
 if (!/<link\s+rel="manifest"\s+href="\.\\/manifest\.webmanifest"/i.test(html)) {
   manifestIssues.push("HTML: manifesto PWA não vinculado");
 }
-if (!/@media\s*\(max-width:\s*640px\)/i.test(css)) {
+if (!css.includes("@media (max-width: 640px)")) {
   manifestIssues.push("CSS: regra principal para telas móveis ausente");
 }
 
