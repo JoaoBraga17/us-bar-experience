@@ -144,3 +144,49 @@ Antes de escrever migrations:
 5. Testar rollback induzido (item inválido), repetição, concorrência e tentativa por usuário não autorizado.
 
 Nenhuma migration foi criada ou executada nesta etapa.
+
+
+## 11. Auditoria dos formulários — resultado da inspeção estática
+
+Foi feita uma varredura dos manipuladores de envio no `gestao/js/app.js`. Foram encontrados 11 formulários de cadastro/lançamento:
+- colaborador;
+- escala de equipe;
+- recebimento;
+- despesa;
+- produto;
+- fornecedor;
+- compra;
+- ajuste de estoque;
+- cliente;
+- lead;
+- orçamento.
+
+Resultado:
+- Os 11 manipuladores não possuem bloco `try/finally` próprio.
+- Os fluxos usam `setBusy` antes das chamadas e normalmente restauram o botão após respostas Supabase com sucesso ou erro.
+- Uma rejeição inesperada da Promise (por exemplo, falha de rede que interrompa a cadeia antes de retornar o objeto `{data,error}`) pode pular a restauração do botão e deixar a interface presa em "Salvando…".
+- Isso não significa que os 11 fluxos estejam quebrados em uso normal; é uma lacuna de resiliência a falhas excepcionais.
+
+Correção planejada:
+- Padronizar um helper para execução de operações de formulário, com `try/catch/finally` e restauração garantida do botão.
+- O helper não deve repetir automaticamente nenhuma escrita.
+- Mensagens ao usuário devem informar que o resultado pode precisar ser conferido antes de tentar novamente, quando houver timeout ou perda de conexão.
+- Aplicar primeiro em fluxos críticos no projeto descartável, validar o comportamento e só então replicar nos demais formulários.
+
+## 12. Proteção contra envio duplicado e resultado incerto
+
+A maioria dos formulários desabilita o botão durante o envio, o que reduz cliques repetidos enquanto a requisição está em andamento. Isso não resolve todos os cenários:
+- atualização da página durante uma requisição;
+- timeout depois de o banco confirmar a gravação, mas antes de o navegador receber a resposta;
+- reenvio manual após mensagem de falha genérica;
+- dois operadores/sessões tentando registrar a mesma operação.
+
+Diretriz:
+- Não usar retry automático para INSERT/UPDATE financeiro ou de estoque.
+- Para operações críticas, preferir uma chave de idempotência gerada no cliente e validada por índice/constraint único no banco, ou uma RPC que permita consultar o resultado da operação.
+- A chave deve ser persistida junto da operação; apenas desabilitar o botão não é garantia de idempotência.
+- Definir política de reconciliação para timeout: consultar a operação pelo identificador antes de permitir nova tentativa.
+
+## 13. Situação desta auditoria
+
+Esta etapa foi somente leitura no repositório. Não houve alteração em `app.js`, SQL, RLS, funções ou dados do Supabase. A contagem dos formulários descreve o código da branch consultada e deve ser repetida após futuras alterações.
