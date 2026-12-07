@@ -172,7 +172,7 @@ function renderEventsCalendar(){
       cellEl.classList.add("has-events");
       const count=document.createElement("span");count.className="calendar-event-count";count.textContent=dayEvents.length===1?"1 evento":dayEvents.length+" eventos";cellEl.append(count);
       dayEvents.slice(0,2).forEach(event=>{
-        const name=document.createElement("span");name.className="calendar-event-name";name.textContent=event.nome_evento;name.title=event.nome_evento;cellEl.append(name);
+        const name=document.createElement("button");name.type="button";name.className="calendar-event-name calendar-event-link";name.textContent=event.nome_evento;name.title="Abrir detalhes: "+event.nome_evento;name.addEventListener("click",()=>showEventDetails(event.id));cellEl.append(name);
       });
       if(dayEvents.length>2){const more=document.createElement("span");more.className="calendar-more";more.textContent="+"+(dayEvents.length-2)+" outros";cellEl.append(more);}
       cellEl.title=dayEvents.map(event=>event.nome_evento).join(" • ");
