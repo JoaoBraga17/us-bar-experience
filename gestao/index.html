@@ -75,6 +75,19 @@
 
         <section id="section-eventos" class="content-section hidden">
           <div class="welcome-row"><div><h2>Agenda de eventos</h2><p class="muted">Consulte os eventos criados a partir dos orçamentos aprovados.</p></div><button id="events-refresh" class="secondary-button">Atualizar lista</button></div>
+          <article class="panel agenda-calendar-panel">
+            <div class="panel-heading agenda-calendar-heading">
+              <div><h2>Calendário mensal</h2><p class="muted">Visualização das datas já cadastradas. Horários e disponibilidade de equipes serão adicionados após a validação do banco.</p></div>
+              <div class="calendar-controls">
+                <button id="calendar-prev" class="secondary-button" type="button" aria-label="Mês anterior">‹</button>
+                <button id="calendar-today" class="secondary-button" type="button">Hoje</button>
+                <button id="calendar-next" class="secondary-button" type="button" aria-label="Próximo mês">›</button>
+              </div>
+            </div>
+            <div class="calendar-month-label" id="calendar-month-label" aria-live="polite">Carregando calendário…</div>
+            <div class="calendar-grid" id="events-calendar" role="grid" aria-label="Calendário de eventos"></div>
+            <p class="calendar-legend"><span class="calendar-dot"></span> Dia com evento cadastrado</p>
+          </article>
           <article class="panel"><div class="panel-heading"><div><h2>Eventos cadastrados</h2><p class="muted">Informações operacionais e situação de cada evento.</p></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Cliente</th><th>Data</th><th>Convidados</th><th>Status</th><th>Valor contratado</th><th>Detalhes</th></tr></thead><tbody id="events-table"><tr><td colspan="7" class="empty-state">Carregue os eventos para visualizar.</td></tr></tbody></table></div><p id="events-message" class="message" role="status"></p></article><article id="event-detail-panel" class="panel event-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">FICHA OPERACIONAL</p><h2 id="event-detail-title">Detalhes do evento</h2><p id="event-detail-subtitle" class="muted"></p></div><button id="event-detail-close" class="secondary-button" type="button">Fechar detalhes</button></div><div id="event-detail-content" class="event-detail-grid"></div><p id="event-detail-message" class="message" role="status"></p></article>
         </section>
 
