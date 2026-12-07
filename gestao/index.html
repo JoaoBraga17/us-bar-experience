@@ -179,6 +179,62 @@
             <article class="panel"><div class="panel-heading"><div><h2>Histórico de movimentações</h2><p class="muted">Últimos registros de entradas, saídas e ajustes.</p></div></div><div class="table-wrap"><table><thead id="stock-history-head"></thead><tbody id="stock-history-table"><tr><td class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="stock-history-message" class="message" role="status"></p></article>
           </div>
         </section>
+        
+        <section id="section-financeiro" class="content-section hidden">
+          <div class="welcome-row"><div><h2>Controle financeiro</h2><p class="muted">Recebimentos, despesas e resultado operacional da US Bar.</p></div><button id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
+          <div class="subnav" role="tablist" aria-label="Áreas financeiras">
+            <button class="subnav-button active" data-finance-tab="resumo">Resumo</button>
+            <button class="subnav-button" data-finance-tab="recebimentos">Recebimentos</button>
+            <button class="subnav-button" data-finance-tab="despesas">Despesas</button>
+            <button class="subnav-button" data-finance-tab="resultados">Resultado por evento</button>
+          </div>
+          <div id="finance-resumo-panel" class="finance-tab-panel">
+            <div class="kpi-grid finance-kpi-grid">
+              <article class="kpi-card"><span>Total recebido</span><strong id="finance-received">—</strong><small>Pagamentos com status pago</small></article>
+              <article class="kpi-card"><span>A receber</span><strong id="finance-pending">—</strong><small>Pagamentos pendentes</small></article>
+              <article class="kpi-card"><span>Em atraso</span><strong id="finance-overdue">—</strong><small>Pendências com vencimento anterior a hoje</small></article>
+              <article class="kpi-card"><span>Despesas lançadas</span><strong id="finance-expenses">—</strong><small>Despesas registradas</small></article>
+            </div>
+            <article class="panel finance-cash-panel"><div class="panel-heading"><div><h2>Movimento de caixa registrado</h2><p class="muted">Recebimentos pagos menos despesas lançadas, sem substituir o lucro operacional dos eventos.</p></div></div><strong id="finance-cash-result" class="finance-cash-result">—</strong><p id="finance-summary-message" class="message" role="status"></p></article>
+          </div>
+          <div id="finance-recebimentos-panel" class="finance-tab-panel hidden">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo recebimento previsto</h2><p class="muted">Registre o valor a receber. O lançamento começa como pendente.</p></div></div>
+              <form id="payment-form" class="data-form">
+                <label>Evento (opcional)<select name="evento_id" id="payment-event"><option value="">Sem vínculo com evento</option></select></label>
+                <label>Descrição<input name="descricao" required maxlength="180" placeholder="Ex.: Entrada do contrato"></label>
+                <label>Valor (R$)<input name="valor" type="number" min="0.01" step="0.01" required></label>
+                <label>Vencimento<input name="data_vencimento" type="date"></label>
+                <label>Forma de pagamento<input name="forma_pagamento" maxlength="60" placeholder="Pix, transferência, dinheiro..."></label>
+                <label>Modalidade<select name="modalidade" id="payment-modality"><option value="avulso">Avulso</option><option value="parcela">Parcelado</option></select></label>
+                <label id="payment-installment-number-field" class="hidden">Número da parcela<input name="parcela_numero" type="number" min="1" step="1"></label>
+                <label id="payment-installment-total-field" class="hidden">Total de parcelas<input name="total_parcelas" type="number" min="1" step="1"></label>
+                <label>Referência<input name="referencia" maxlength="120" placeholder="Ex.: Contrato ou parcela"></label>
+                <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Registrar recebimento</button><span id="payment-form-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Contas a receber</h2><p class="muted">Acompanhe valores previstos, pagos e vencidos.</p></div></div><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>Evento</th><th>Vencimento</th><th>Valor</th><th>Modalidade</th><th>Status</th><th>Ação</th></tr></thead><tbody id="payments-table"><tr><td colspan="7" class="empty-state">Carregue os recebimentos.</td></tr></tbody></table></div><p id="payments-message" class="message" role="status"></p></article>
+          </div>
+          <div id="finance-despesas-panel" class="finance-tab-panel hidden">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Nova despesa</h2><p class="muted">Vincule a um evento ou registre uma despesa geral da operação.</p></div></div>
+              <form id="expense-form" class="data-form">
+                <label>Evento (opcional)<select name="evento_id" id="expense-event"><option value="">Despesa geral</option></select></label>
+                <label>Categoria<input name="categoria" required maxlength="100" placeholder="Transporte, material, alimentação..."></label>
+                <label>Descrição<input name="descricao" required maxlength="180"></label>
+                <label>Valor (R$)<input name="valor" type="number" min="0.01" step="0.01" required></label>
+                <label>Data da despesa<input name="data_despesa" type="date" required></label>
+                <label>Forma de pagamento<input name="forma_pagamento" maxlength="60" placeholder="Pix, dinheiro, cartão..."></label>
+                <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Salvar despesa</button><span id="expense-form-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Despesas registradas</h2><p class="muted">Lançamentos vinculados a eventos e despesas gerais.</p></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Evento</th><th>Forma de pagamento</th><th>Valor</th></tr></thead><tbody id="expenses-table"><tr><td colspan="6" class="empty-state">Carregue as despesas.</td></tr></tbody></table></div><p id="expenses-message" class="message" role="status"></p></article>
+          </div>
+          <div id="finance-resultados-panel" class="finance-tab-panel hidden">
+            <article class="panel"><div class="panel-heading"><div><h2>Resultado operacional por evento</h2><p class="muted">Valores consolidados pela view financeira existente no banco.</p></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Data</th><th>Contratado</th><th>Recebido</th><th>Saldo</th><th>Custos</th><th>Resultado</th><th>Margem</th></tr></thead><tbody id="finance-results-table"><tr><td colspan="8" class="empty-state">Carregue os resultados.</td></tr></tbody></table></div><p id="finance-results-message" class="message" role="status"></p></article>
+          </div>
+        </section>
+
         <section id="section-placeholder" class="content-section hidden"><article class="panel placeholder-panel"><p class="eyebrow">MÓDULO EM CONSTRUÇÃO</p><h2 id="placeholder-title">Em breve</h2><p class="muted">Esta área será implementada na próxima etapa da US Bar Gestão.</p></article></section>
       </div>
     </section>
