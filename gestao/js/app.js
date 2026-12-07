@@ -57,7 +57,12 @@ function showSection(name){
   el("section-placeholder").classList.add("hidden");
   const labels={inicio:"Visão geral",eventos:"Eventos",comercial:"Comercial",estoque:"Estoque",financeiro:"Financeiro",equipe:"Equipe",relatorios:"Relatórios"};
   el("page-title").textContent=labels[name]||"Módulo";
-  document.querySelectorAll(".nav-item").forEach(button=>button.classList.toggle("active",button.dataset.section===name));
+  document.querySelectorAll(".nav-item").forEach(button=>{
+    const active=button.dataset.section===name;
+    button.classList.toggle("active",active);
+    if(active)button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
   if(name==="eventos")loadEvents();
   if(name==="comercial")loadCommercial();
   if(name==="estoque")loadStock();
@@ -557,6 +562,18 @@ el("events-refresh").addEventListener("click",loadEvents);
 el("event-detail-close").addEventListener("click",()=>el("event-detail-panel").classList.add("hidden"));
 el("lead-detail-close").addEventListener("click",()=>el("lead-detail-panel").classList.add("hidden"));
 el("quote-detail-close").addEventListener("click",()=>el("quote-detail-panel").classList.add("hidden"));
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  const panels=["event-detail-panel","lead-detail-panel","quote-detail-panel"];
+  panels.forEach(id=>{
+    const panel=el(id);
+    if(panel&&!panel.classList.contains("hidden")){
+      panel.classList.add("hidden");
+      const trigger=document.querySelector(`[data-open-detail="${id}"]`);
+      trigger?.focus();
+    }
+  });
+});
 el("refresh-button").addEventListener("click",loadDashboard);
 el("logout-button").addEventListener("click",async()=>{if(client())await client().auth.signOut();showLogin("Sessão encerrada.");});
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
