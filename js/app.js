@@ -76,7 +76,7 @@ function criarCardEstado(titulo, texto, mensagemWhatsApp) {
     return card;
 }
 
-botaoGerar.addEventListener("click", function () {
+botaoGerar.addEventListener("click", async function () {
     const nome = document.getElementById("nome").value.trim();
     const evento = document.getElementById("evento").value;
     const convidados = document.getElementById("convidados").value;
@@ -305,6 +305,33 @@ botaoGerar.addEventListener("click", function () {
 
         item.appendChild(botaoTrocar);
         return item;
+    }
+
+
+    // Envia os dados do formulário para a Gestão por uma RPC pública restrita.
+    // A função no banco fixa a origem e valida os campos; o site não recebe acesso direto à tabela.
+    const observacoesLead = [
+        "Preferência: " + preferencia,
+        "Bases: " + basesParaWhatsApp,
+        "Sabores: " + listaSabores.join(", "),
+        "Drinks sugeridos: " + (recomendados.map(function (drink) { return drink.nome; }).join(", ") || "Nenhum compatível")
+    ].join("\n").slice(0, 1800);
+    botaoGerar.disabled = true;
+    const envioLead = window.usbarPublicSupabase
+        ? await window.usbarPublicSupabase.rpc("usbar_site_criar_lead", {
+            p_nome_contato: nome,
+            p_tipo_evento: evento,
+            p_data_evento: data,
+            p_quantidade_convidados: Number(convidados),
+            p_observacoes: observacoesLead
+        })
+        : { error: new Error("Integração pública não configurada.") };
+    botaoGerar.disabled = false;
+    if (envioLead.error) {
+        console.error("Cadastro de lead Experience:", envioLead.error);
+        mensagem.textContent = "Não foi possível registrar seus dados automaticamente. Você ainda pode falar com nossa equipe pelo WhatsApp.";
+    } else {
+        mensagem.textContent = "Suas preferências foram registradas! Nossa equipe poderá dar continuidade ao atendimento.";
     }
 
     if (recomendados.length === 0) {
