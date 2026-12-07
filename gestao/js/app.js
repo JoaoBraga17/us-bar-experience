@@ -630,18 +630,45 @@ el("privacy-toggle").addEventListener("click",()=>{
   syncFinancialPrivacy();
 });
 loginForm.addEventListener("submit",async event=>{
-  event.preventDefault();if(!client()){showLogin("Configure a chave publishable/anon do Supabase antes de entrar.");return;}
-  const button=loginForm.querySelector("button[type=submit]");button.disabled=true;button.textContent="Entrando…";
-  const email=el("email").value.trim(),password=el("password").value;const {data,error}=await client().auth.signInWithPassword({email,password});
-  button.disabled=false;button.textContent="Entrar";
-  if(error){showLogin("Não foi possível entrar. Confira e-mail e senha.");return;}
-  if(data.user.id!==window.USBAR_ADMIN_ID){await client().auth.signOut();showLogin("Acesso não autorizado.");return;}
-  showDashboard(data.user);loadDashboard();
+  event.preventDefault();
+  if(!client()){showLogin("Configure a chave publishable/anon do Supabase antes de entrar.");return;}
+  const button=loginForm.querySelector("button[type=submit]");
+  button.disabled=true;button.textContent="Entrando…";
+  try{
+    const email=el("email").value.trim(),password=el("password").value;
+    const {data,error}=await client().auth.signInWithPassword({email,password});
+    if(error||!data?.user){showLogin("Não foi possível entrar. Confira e-mail e senha.");return;}
+    if(data.user.id!==window.USBAR_ADMIN_ID){
+      await client().auth.signOut();
+      showLogin("Acesso não autorizado.");
+      return;
+    }
+    showDashboard(data.user);
+    await loadDashboard();
+  }catch(error){
+    console.error("Login:",error);
+    showLogin("Não foi possível concluir o acesso. Verifique sua conexão e tente novamente.");
+  }finally{
+    button.disabled=false;
+    button.textContent="Entrar";
+  }
 });
 async function checkSession(){
   if(!client()){showLogin("A configuração do Supabase ainda precisa ser preenchida.");return;}
-  const {data,error}=await client().auth.getSession();if(error||!data.session){showLogin();return;}
-  if(data.session.user.id!==window.USBAR_ADMIN_ID){await client().auth.signOut();showLogin("Este usuário não está autorizado a acessar a Gestão.");return;}
-  showDashboard(data.session.user);loadDashboard();
+  try{
+    const {data,error}=await client().auth.getSession();
+    if(error)throw error;
+    if(!data?.session){showLogin();return;}
+    if(data.session.user.id!==window.USBAR_ADMIN_ID){
+      await client().auth.signOut();
+      showLogin("Este usuário não está autorizado a acessar a Gestão.");
+      return;
+    }
+    showDashboard(data.session.user);
+    await loadDashboard();
+  }catch(error){
+    console.error("Verificar sessão:",error);
+    showLogin("Não foi possível verificar a sessão. Confira sua conexão e tente novamente.");
+  }
 }
 checkSession();
