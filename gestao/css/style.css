@@ -28,3 +28,6 @@
 .stock-tab-panel table{min-width:760px}
 #adjustment-cost-field.hidden{display:none}
 .stock-tab-panel .panel-heading{margin-bottom:16px}
+
+/* Módulo Financeiro */
+.finance-tab-panel{min-width:0}.finance-kpi-grid{margin-top:12px}.finance-cash-panel{display:flex;align-items:flex-start;flex-direction:column;gap:12px}.finance-cash-result{font-family:Georgia,serif;font-size:clamp(26px,3vw,38px);font-weight:400;color:var(--gold-light)}.finance-tab-panel .table-wrap{margin-top:18px}.finance-tab-panel table{min-width:760px}
