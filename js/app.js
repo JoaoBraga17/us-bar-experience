@@ -205,12 +205,16 @@ botaoGerar.addEventListener("click", function () {
     const dataFormatada = data.split("-").reverse().join("/");
     const basesParaWhatsApp = precisaDeBase ? listaBases.join(", ") : "Não se aplica (somente sem álcool)";
 
-    function montarMensagemWhatsApp() {
+    function montarMensagemWhatsApp(naoEncontrouDrink = false) {
         const nomesDrinks = recomendados.map(function (drink) {
             return drink.nome;
         });
 
-        return "Olá, US Bar! Gostaria de conhecer melhor a experiência para meu evento.\n\n" +
+        const abertura = naoEncontrouDrink
+            ? "Olá, US Bar! Preenchi o formulário de experiência, mas não encontrei drinks compatíveis com minhas preferências. Gostaria de ajuda para encontrar opções."
+            : "Olá, US Bar! Gostaria de conhecer melhor a experiência para meu evento.";
+
+        return abertura + "\n\n" +
             "*INFORMAÇÕES DO EVENTO*\n" +
             "Nome: " + nome + "\n" +
             "Evento: " + evento + "\n" +
@@ -220,9 +224,11 @@ botaoGerar.addEventListener("click", function () {
             "Bases: " + basesParaWhatsApp + "\n" +
             "Sabores: " + listaSabores.join(", ") + "\n" +
             "Preferência: " + preferencia + "\n\n" +
-            "*DRINKS RECOMENDADOS*\n" +
-            (nomesDrinks.length ? nomesDrinks.join("\n") : "Nenhum drink compatível encontrado.") +
-            "\n\nGostaria de conversar sobre essas opções!";
+            (naoEncontrouDrink
+                ? "Gostaria de ajuda para encontrar drinks que combinem com meu gosto."
+                : "*DRINKS RECOMENDADOS*\n" +
+                    (nomesDrinks.length ? nomesDrinks.join("\n") : "Nenhum drink compatível encontrado.") +
+                    "\n\nGostaria de conversar sobre essas opções!");
     }
 
     function criarCard(drink, indice) {
@@ -280,8 +286,7 @@ botaoGerar.addEventListener("click", function () {
                 item.appendChild(aviso);
 
                 item.appendChild(criarBotaoWhatsApp(
-                    montarMensagemWhatsApp() +
-                    "\n\nJá explorei as sugestões disponíveis e gostaria de ajuda para encontrar outras possibilidades."
+                    montarMensagemWhatsApp(true)
                 ));
                 return;
             }
@@ -301,7 +306,7 @@ botaoGerar.addEventListener("click", function () {
         resultado.appendChild(criarCardEstado(
             "Vamos encontrar outra possibilidade?",
             "Ainda não encontramos uma combinação com essas preferências. Nossa equipe pode ajudar a adaptar a experiência ao seu gosto.",
-            montarMensagemWhatsApp()
+            montarMensagemWhatsApp(true)
         ));
         return;
     }
