@@ -37,3 +37,12 @@
 .team-subnav-button,.report-subnav-button{border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);padding:9px 13px;cursor:pointer;font:inherit;font-size:12px}
 .team-subnav-button.active,.team-subnav-button:hover,.report-subnav-button.active,.report-subnav-button:hover{background:rgba(197,164,90,.12);color:var(--gold-light);border-color:var(--gold)}
 .team-tab-panel table,.report-tab-panel table{min-width:760px}
+
+/* Ações rápidas da barra superior e logo navegável */
+.topbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand-home-button{display:inline-block;border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+.brand-home-button:hover{color:var(--gold-light)}
+.brand-home-button:focus-visible,.privacy-toggle:focus-visible{outline:2px solid var(--gold-light);outline-offset:4px}
+.privacy-toggle{border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--gold-light);padding:9px 12px;font-size:11px;font-weight:700;cursor:pointer}
+.privacy-toggle:hover{background:rgba(197,164,90,.1)}
+@media(max-width:640px){.topbar-actions{align-items:flex-end;flex-direction:column;gap:8px}.privacy-toggle{padding:8px 10px}.access-label{white-space:nowrap}}
