@@ -470,11 +470,19 @@ el("payment-form").addEventListener("submit",async event=>{
   setMessage("payment-form-message","Recebimento previsto registrado.");await Promise.all([loadPayments(),loadFinanceSummary()]);
 });
 el("expense-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar despesa");
-  const payload={evento_id:v.evento_id||null,categoria:v.categoria.trim(),descricao:v.descricao.trim(),valor:Number(v.valor),data_despesa:v.data_despesa,forma_pagamento:v.forma_pagamento.trim()||null,observacoes:v.observacoes.trim()||null};
-  const {error}=await client().from("despesas").insert(payload);setBusy(button,false,"Salvar despesa");
-  if(error){setMessage("expense-form-message","Não foi possível salvar a despesa. Revise os dados e permissões.");console.error("Nova despesa:",error);return;}
-  form.reset();setMessage("expense-form-message","Despesa registrada.");await Promise.all([loadExpenses(),loadFinanceSummary()]);
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar despesa");setMessage("expense-form-message","");
+  try{
+    const amount=Number(v.valor);
+    if(!v.categoria.trim()||!v.descricao.trim()||!v.data_despesa||!Number.isFinite(amount)||amount<=0){setMessage("expense-form-message","Informe categoria, descrição, data e um valor maior que zero.");return;}
+    const payload={evento_id:v.evento_id||null,categoria:v.categoria.trim(),descricao:v.descricao.trim(),valor:amount,data_despesa:v.data_despesa,forma_pagamento:v.forma_pagamento.trim()||null,observacoes:v.observacoes.trim()||null};
+    const {error}=await client().from("despesas").insert(payload);
+    if(error){setMessage("expense-form-message","Não foi possível salvar a despesa. Revise os dados e permissões.");console.error("Nova despesa:",error);return;}
+    form.reset();setMessage("expense-form-message","Despesa registrada.");await Promise.all([loadExpenses(),loadFinanceSummary()]);
+  }catch(error){
+    setMessage("expense-form-message","Ocorreu uma falha ao salvar. Atualize a lista de despesas antes de tentar novamente.");console.error("Erro ao salvar despesa:",error);
+  }finally{
+    setBusy(button,false,"Salvar despesa");
+  }
 });
 document.querySelectorAll("[data-finance-tab]").forEach(button=>button.addEventListener("click",()=>setFinanceTab(button.dataset.financeTab)));
 el("finance-refresh").addEventListener("click",loadFinance);
