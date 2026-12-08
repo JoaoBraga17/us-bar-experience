@@ -353,3 +353,45 @@ td { vertical-align: middle; }
 @media(max-width:480px){.agenda-calendar-heading{align-items:flex-start;flex-direction:column}.calendar-controls{width:100%}.calendar-controls button{flex:1}.calendar-day{min-height:58px;padding:5px 3px}.calendar-weekday{font-size:9px;padding:6px 1px}.calendar-event-count{font-size:8px}.calendar-month-label{font-size:17px}}
 
 .calendar-event-link{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}.calendar-event-link:hover,.calendar-event-link:focus-visible{color:var(--gold-light);text-decoration:underline;outline:none}.calendar-event-link:focus-visible{outline:1px solid var(--gold);outline-offset:2px;border-radius:3px}
+
+/* Fundo sensorial compartilhado com o US Bar Experience */
+body {
+  background-color: var(--black);
+  background-image:
+    linear-gradient(rgba(12, 11, 9, .84), rgba(12, 11, 9, .90)),
+    url("../../imagens/experiencia-us-bar.png");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.dashboard-view {
+  background: transparent;
+}
+.sidebar {
+  background: rgba(18, 17, 14, .94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.login-card,
+.panel,
+.kpi-card {
+  background: rgba(27, 26, 23, .93);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+@media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+  .sidebar {
+    background: rgba(18, 17, 14, .97);
+  }
+  .login-card,
+  .panel,
+  .kpi-card {
+    background: rgba(27, 26, 23, .96);
+  }
+}
+
