@@ -725,12 +725,32 @@ async function readPurchaseInvoice(file){
     console.error("Leitura OCR da nota:",error);
   }
 }
+function renderProductsTable(){
+  const body=el("products-table");if(!body)return;
+  const filter=el("products-category-filter")?.value||"";
+  const visible=stockProducts.filter(product=>!filter||product.categoria===filter);
+  if(!visible.length){emptyRow(body,8,stockProducts.length?"Nenhum produto nesta categoria.":"Nenhum produto cadastrado.");return;}
+  body.replaceChildren();
+  visible.forEach(product=>{
+    const tr=document.createElement("tr");cell(tr,product.nome);cell(tr,product.categoria);cell(tr,product.marca);cell(tr,product.unidade_medida);cell(tr,number(product.quantidade_atual));cell(tr,number(product.estoque_minimo));cell(tr,money(product.custo_unitario));
+    const status=product.ativo===false?"Inativo":Number(product.quantidade_atual)<=Number(product.estoque_minimo)?"Estoque baixo":"Ativo";cell(tr,status);body.append(tr);
+  });
+}
 async function loadProducts(){
   const body=el("products-table");if(!body)return;
   const {data,error}=await client().from("produtos").select("id,nome,categoria,marca,unidade_medida,quantidade_atual,estoque_minimo,custo_unitario,ativo").order("nome",{ascending:true}).limit(500);
   if(error){emptyRow(body,8,"Não foi possível carregar os produtos.");setMessage("products-message","Confira as permissões da tabela produtos.");console.error("Produtos:",error);return;}
-  stockProducts=data||[];if(!data.length)emptyRow(body,8,"Nenhum produto cadastrado.");
-  else{body.replaceChildren();data.forEach(product=>{const tr=document.createElement("tr");cell(tr,product.nome);cell(tr,product.categoria);cell(tr,product.marca);cell(tr,product.unidade_medida);cell(tr,number(product.quantidade_atual));cell(tr,number(product.estoque_minimo));cell(tr,money(product.custo_unitario));const status=product.ativo===false?"Inativo":Number(product.quantidade_atual)<=Number(product.estoque_minimo)?"Estoque baixo":"Ativo";cell(tr,status);body.append(tr);});}
+  stockProducts=data||[];
+  const categoryFilter=el("products-category-filter");
+  if(categoryFilter){
+    const previous=categoryFilter.value;
+    const categories=[...new Set(stockProducts.map(product=>product.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    categoryFilter.replaceChildren();
+    const all=document.createElement("option");all.value="";all.textContent="Todas as categorias";categoryFilter.append(all);
+    categories.forEach(category=>{const option=document.createElement("option");option.value=category;option.textContent=category;categoryFilter.append(option);});
+    if(categories.includes(previous))categoryFilter.value=previous;
+  }
+  renderProductsTable();
   fillSelect("purchase-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
   fillSelect("adjustment-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
   fillSelect("stock-exit-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
@@ -877,6 +897,7 @@ el("adjustment-form").addEventListener("submit",async event=>{
     setMessage("adjustment-form-message","Ocorreu uma falha ao registrar. Atualize o estoque antes de tentar novamente.");console.error("Erro ajuste estoque:",error);
   }finally{setBusy(button,false,"Registrar ajuste");}
 });
+el("products-category-filter").addEventListener("change",renderProductsTable);
 document.querySelectorAll("[data-stock-tab]").forEach(button=>button.addEventListener("click",()=>setStockTab(button.dataset.stockTab)));
 el("stock-refresh").addEventListener("click",loadStock);
 
