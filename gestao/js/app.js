@@ -177,7 +177,7 @@ function renderEventsCalendar(){
       cellEl.classList.add("has-events");
       const count=document.createElement("span");count.className="calendar-event-count";count.textContent=dayEvents.length===1?"1 evento":dayEvents.length+" eventos";cellEl.append(count);
       dayEvents.slice(0,2).forEach(event=>{
-        const name=document.createElement("button");name.type="button";name.className="calendar-event-name calendar-event-link";name.textContent=event.nome_evento;name.title="Abrir detalhes: "+event.nome_evento;name.addEventListener("click",()=>showEventDetails(event.id));cellEl.append(name);
+        const name=document.createElement("button");name.type="button";name.className="calendar-event-name calendar-event-link";const eventTime=event.horario_inicio?String(event.horario_inicio).slice(0,5):(event.horario_montagem?"Montagem "+String(event.horario_montagem).slice(0,5):"");name.textContent=(eventTime?eventTime+" · ":"")+event.nome_evento;name.title="Abrir detalhes: "+event.nome_evento+(eventTime?" — "+eventTime:"");name.addEventListener("click",()=>showEventDetails(event.id));cellEl.append(name);
       });
       if(dayEvents.length>2){const more=document.createElement("span");more.className="calendar-more";more.textContent="+"+(dayEvents.length-2)+" outros";cellEl.append(more);}
       cellEl.title=dayEvents.map(event=>event.nome_evento).join(" • ");
@@ -187,7 +187,7 @@ function renderEventsCalendar(){
 }
 async function loadEvents(){
   const body=el("events-table");emptyRow(body,7,"Carregando eventos…");setMessage("events-message","");
-  const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
+  const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,horario_inicio,horario_fim,horario_montagem,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
   if(error){emptyRow(body,7,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
   eventsCalendarRows=data||[];renderEventsCalendar();
   if(!data.length){emptyRow(body,7,"Nenhum evento cadastrado ainda.");return;}body.replaceChildren();
