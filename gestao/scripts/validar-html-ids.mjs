@@ -30,9 +30,9 @@ if (!css.includes("@media (max-width: 640px)")) {
 
 
 
-const formIds = [...html.matchAll(/<form\\b[^>]*\\bid="([^"]+)"/g)].map((match) => match[1]);
-const submitHandlerIds = [...js.matchAll(/el\\("([^"]+)"\\)\\.addEventListener\\("submit"/g)].map((match) => match[1]);
-if (/loginForm\\.addEventListener\\("submit"/.test(js) && formIds.includes("login-form")) submitHandlerIds.push("login-form");
+const formIds = [...html.matchAll(/<form\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
+const submitHandlerIds = [...js.matchAll(/el\("([^"]+)"\)\.addEventListener\("submit"/g)].map((match) => match[1]);
+if (/loginForm\.addEventListener\("submit"/.test(js) && formIds.includes("login-form")) submitHandlerIds.push("login-form");
 const formsWithoutHandlers = formIds.filter((id) => !submitHandlerIds.includes(id));
 const handlersWithoutForms = submitHandlerIds.filter((id) => !formIds.includes(id));
 
