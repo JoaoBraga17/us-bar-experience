@@ -615,7 +615,8 @@ el("finance-refresh").addEventListener("click",loadFinance);
 const stockTabs=["produtos","fornecedores","compras","movimentacoes"];
 let stockProducts=[],stockSuppliers=[];
 function setStockTab(tab){
-  document.querySelectorAll("[data-stock-tab]").forEach(button=>button.classList.toggle("active",button.dataset.stockTab===tab));
+  window.addEventListener("beforeunload",()=>{if(window.purchaseQrScanner)window.purchaseQrScanner.stop().catch(()=>{});});
+document.querySelectorAll("[data-stock-tab]").forEach(button=>button.classList.toggle("active",button.dataset.stockTab===tab));
   stockTabs.forEach(key=>el("stock-"+key+"-panel").classList.toggle("hidden",key!==tab));
   if(tab==="produtos")loadProducts();
   if(tab==="fornecedores")loadSuppliers();
@@ -628,6 +629,101 @@ function fillSelect(selectId,rows,placeholder,labelFn){
   const first=document.createElement("option");first.value="";first.textContent=placeholder;select.append(first);
   rows.forEach(row=>{const option=document.createElement("option");option.value=row.id;option.textContent=labelFn(row);select.append(option);});
   if(rows.some(row=>row.id===previous))select.value=previous;
+}
+async function stopPurchaseQrScanner(){
+  if(window.purchaseQrScanner){
+    try{await window.purchaseQrScanner.stop();}catch(_){}
+    try{await window.purchaseQrScanner.clear();}catch(_){}
+    window.purchaseQrScanner=null;
+  }
+  el("purchase-qr-reader")?.classList.add("hidden");
+}
+function normalizeDocument(value){return String(value||"").replace(/\D/g,"");}
+function applyInvoiceQrValue(value){
+  const raw=String(value||"").trim();
+  let accessKey="";
+  try{
+    const url=new URL(raw);
+    for(const key of ["chNFe","chave","p"]){
+      const candidate=(url.searchParams.get(key)||"").replace(/\D/g,"");
+      if(candidate.length===44){accessKey=candidate;break;}
+    }
+  }catch(_){}
+  if(!accessKey){
+    const match=raw.match(/\d{44}/);
+    if(match)accessKey=match[0];
+  }
+  if(accessKey){
+    const cnpj=accessKey.slice(6,20),invoiceNumber=String(Number(accessKey.slice(25,34)));
+    const supplier=stockSuppliers.find(item=>normalizeDocument(item.document)===cnpj);
+    if(supplier)el("purchase-supplier").value=supplier.id;
+    if(invoiceNumber&&invoiceNumber!=="0")el("purchase-form").elements.numero_nota.value=invoiceNumber;
+    setMessage("purchase-reader-message",`QR Code lido. Chave de acesso identificada${supplier?"; fornecedor localizado":"; confira o fornecedor"}.`);
+  }else{
+    setMessage("purchase-reader-message","QR Code lido. Confira o conteúdo e complete os dados da compra manualmente.");
+  }
+  const result=el("purchase-ocr-result");
+  result.classList.remove("hidden");
+  result.textContent="Conteúdo do QR Code: "+raw;
+}
+async function startPurchaseQrScanner(){
+  if(!window.Html5Qrcode){setMessage("purchase-reader-message","O leitor de QR Code não carregou. Atualize a página e tente novamente.");return;}
+  await stopPurchaseQrScanner();
+  const reader=el("purchase-qr-reader");
+  reader.classList.remove("hidden");
+  try{
+    const scanner=new Html5Qrcode("purchase-qr-reader");
+    window.purchaseQrScanner=scanner;
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},async decoded=>{
+      await stopPurchaseQrScanner();
+      applyInvoiceQrValue(decoded);
+    },()=>{});
+    setMessage("purchase-reader-message","Aponte a câmera para o QR Code da nota.");
+  }catch(error){
+    await stopPurchaseQrScanner();
+    setMessage("purchase-reader-message","Não foi possível abrir a câmera. Verifique a permissão do navegador e tente anexar uma foto do QR Code.");
+    console.error("Leitor QR Code:",error);
+  }
+}
+function extractInvoiceFields(text){
+  const clean=String(text||"").replace(/\s+/g," ");
+  const cnpjMatch=clean.match(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/);
+  const dateMatch=clean.match(/\b(\d{2})[\/.-](\d{2})[\/.-](20\d{2})\b/);
+  const numberMatch=clean.match(/(?:NF-?E|NFC-?E|NOTA\s+FISCAL|N[º°.]?\s*)\D{0,18}(\d{1,9})/i);
+  const totalMatch=clean.match(/(?:VALOR\s+TOTAL|TOTAL\s+A\s+PAGAR|VALOR\s+A\s+PAGAR|TOTAL\s+NOTA)\D{0,24}(\d{1,3}(?:\.\d{3})*,\d{2})/i);
+  return {cnpj:cnpjMatch?.[0]||"",date:dateMatch?dateMatch[3]+"-"+dateMatch[2]+"-"+dateMatch[1]:"",number:numberMatch?.[1]||"",total:totalMatch?.[1]||""};
+}
+async function readPurchaseInvoice(file){
+  if(!file)return;
+  const status=el("purchase-reader-message"),result=el("purchase-ocr-result");
+  if(!file.type.startsWith("image/")){setMessage("purchase-reader-message","Selecione uma imagem da nota (JPG, PNG ou foto).");return;}
+  if(!window.Tesseract){setMessage("purchase-reader-message","O leitor de notas não carregou. Atualize a página e tente novamente.");return;}
+  if(file.size>12*1024*1024){setMessage("purchase-reader-message","A imagem deve ter até 12 MB.");return;}
+  setMessage("purchase-reader-message","Lendo a imagem da nota… isso pode levar alguns segundos.");
+  result.classList.remove("hidden");result.textContent="Processando imagem…";
+  try{
+    const {data}=await Tesseract.recognize(file,"por");
+    const found=extractInvoiceFields(data.text||"");
+    if(found.date)el("purchase-form").elements.data_compra.value=found.date;
+    if(found.number)el("purchase-form").elements.numero_nota.value=found.number;
+    if(found.cnpj){
+      const doc=normalizeDocument(found.cnpj);
+      const supplier=stockSuppliers.find(item=>normalizeDocument(item.document)===doc);
+      if(supplier)el("purchase-supplier").value=supplier.id;
+    }
+    const summary=[
+      found.cnpj?"CNPJ: "+found.cnpj:"",
+      found.date?"Data: "+found.date:"",
+      found.number?"Número da nota: "+found.number:"",
+      found.total?"Total identificado: R$ "+found.total:""
+    ].filter(Boolean);
+    result.textContent=summary.length?summary.join(" • ")+"\n\nConfira os campos preenchidos.": "Não foi possível identificar os campos automaticamente. Preencha os dados manualmente.";
+    setMessage("purchase-reader-message","Leitura concluída. Confira e corrija os dados antes de salvar.");
+  }catch(error){
+    result.textContent="Não foi possível interpretar esta imagem. Tente uma foto mais nítida e bem iluminada.";
+    setMessage("purchase-reader-message","Falha na leitura da nota.");
+    console.error("Leitura OCR da nota:",error);
+  }
 }
 async function loadProducts(){
   const body=el("products-table");if(!body)return;
@@ -711,6 +807,8 @@ el("supplier-form").addEventListener("submit",async event=>{
     setBusy(button,false,"Cadastrar fornecedor");
   }
 });
+el("purchase-qr-start").addEventListener("click",startPurchaseQrScanner);
+el("purchase-invoice-image").addEventListener("change",event=>readPurchaseInvoice(event.target.files?.[0]));
 el("purchase-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar compra em conferência");setMessage("purchase-form-message","");
   try{
