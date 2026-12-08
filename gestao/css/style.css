@@ -443,3 +443,188 @@ body {
   .welcome-row{grid-template-columns:1fr}
   .welcome-row .secondary-button{max-width:none;justify-self:start}
 }
+
+
+/* Navegação compacta: referência Supabase + simplicidade do VS Code */
+@media (min-width: 641px) {
+  .dashboard-view { grid-template-columns: 76px minmax(0, 1fr); }
+  .sidebar {
+    width: 76px;
+    min-width: 76px;
+    padding: 20px 10px 16px;
+    align-items: center;
+    background: rgba(15,15,13,.97);
+    border-right: 1px solid rgba(197,164,90,.14);
+  }
+  .sidebar .brand-home-button {
+    display: flex;
+    width: 46px;
+    height: 46px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(197,164,90,.28);
+    border-radius: 13px;
+    background: rgba(197,164,90,.07);
+    color: var(--gold-light);
+    font-family: Georgia,serif;
+    font-size: 23px;
+    letter-spacing: 0;
+  }
+  .sidebar-divider {
+    width: 34px;
+    height: 1px;
+    margin: 18px 0 16px;
+    background: var(--line);
+  }
+  .sidebar .eyebrow { display: none; }
+  .main-nav {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-item {
+    position: relative;
+    display: flex;
+    width: 48px;
+    min-width: 48px;
+    height: 46px;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: #9b978d;
+  }
+  .nav-item svg,
+  .logout-button svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nav-item:hover,
+  .nav-item.active {
+    color: var(--gold-light);
+    background: rgba(197,164,90,.10);
+    border-color: rgba(197,164,90,.24);
+    box-shadow: inset 2px 0 0 var(--gold);
+  }
+  .sidebar-footer {
+    width: 100%;
+    justify-items: center;
+    gap: 12px;
+  }
+  .sidebar-footer #user-email { display: none; }
+  .logout-button {
+    display: flex;
+    width: 46px;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 12px;
+    color: #b8a18a;
+    background: transparent;
+  }
+  .main-area { min-width: 0; }
+}
+@media (max-width: 640px) {
+  .sidebar {
+    width: 82px;
+    min-width: 82px;
+    padding: 20px 10px 16px !important;
+    align-items: center;
+    background: rgba(15,15,13,.985);
+  }
+  .sidebar .brand-home-button {
+    display: flex;
+    width: 46px;
+    height: 46px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(197,164,90,.28);
+    border-radius: 13px;
+    background: rgba(197,164,90,.07);
+    color: var(--gold-light);
+    font-family: Georgia,serif;
+    font-size: 23px;
+    letter-spacing: 0;
+  }
+  .sidebar-divider {
+    width: 34px;
+    height: 1px;
+    margin: 18px 0 16px;
+    background: var(--line);
+  }
+  .sidebar .eyebrow { display: none; }
+  .main-nav {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    overflow: visible;
+  }
+  .nav-item {
+    display: flex;
+    width: 48px;
+    min-width: 48px;
+    height: 46px;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .nav-item svg,
+  .logout-button svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nav-item.active {
+    box-shadow: inset 2px 0 0 var(--gold);
+  }
+  .sidebar-footer {
+    width: 100%;
+    justify-items: center;
+    gap: 12px;
+  }
+  .sidebar-footer #user-email { display: none; }
+  .logout-button {
+    display: flex;
+    width: 46px;
+    height: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .mobile-menu-toggle {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 19px;
+  }
+  .mobile-menu-toggle span { display: none; }
+}
