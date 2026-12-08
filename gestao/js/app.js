@@ -146,7 +146,39 @@ async function showEventDetails(eventId){
 }
 let eventsCalendarRows=[];
 let eventsCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let calendarRequestId=0;
 const calendarWeekdays=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function calendarDateKey(date){
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+}
+async function loadCalendarEvents(){
+  const requestId=++calendarRequestId;
+  const firstDay=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth(),1);
+  const rangeStart=new Date(firstDay);rangeStart.setDate(firstDay.getDate()-firstDay.getDay());
+  const rangeEnd=new Date(rangeStart);rangeEnd.setDate(rangeStart.getDate()+42);
+  const grid=el("events-calendar"),label=el("calendar-month-label");
+  if(grid)grid.setAttribute("aria-busy","true");
+  if(label)label.textContent=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(eventsCalendarMonth)+" · carregando";
+  try{
+    const {data,error}=await client().from("eventos")
+      .select("id,nome_evento,data_evento,horario_inicio,horario_fim,horario_montagem")
+      .gte("data_evento",calendarDateKey(rangeStart))
+      .lt("data_evento",calendarDateKey(rangeEnd))
+      .order("data_evento",{ascending:true});
+    if(error)throw error;
+    if(requestId!==calendarRequestId)return;
+    eventsCalendarRows=data||[];
+    renderEventsCalendar();
+  }catch(error){
+    if(requestId!==calendarRequestId)return;
+    eventsCalendarRows=[];
+    renderEventsCalendar();
+    setMessage("events-message","Não foi possível carregar os eventos do calendário. Confira a permissão de leitura da tabela eventos.");
+    console.error("Calendário de eventos:",error);
+  }finally{
+    if(requestId===calendarRequestId&&grid)grid.removeAttribute("aria-busy");
+  }
+}
 function renderEventsCalendar(){
   const grid=el("events-calendar"),label=el("calendar-month-label");
   if(!grid||!label)return;
@@ -167,7 +199,7 @@ function renderEventsCalendar(){
   });
   for(let i=0;i<42;i++){
     const date=new Date(start);date.setDate(start.getDate()+i);
-    const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+    const key=calendarDateKey(date);
     const dayEvents=eventsByDate.get(key)||[];
     const cellEl=document.createElement("div");cellEl.className="calendar-day";cellEl.setAttribute("role","gridcell");
     if(date.getMonth()!==eventsCalendarMonth.getMonth())cellEl.classList.add("outside-month");
@@ -189,9 +221,9 @@ async function loadEvents(){
   const body=el("events-table");emptyRow(body,7,"Carregando eventos…");setMessage("events-message","");
   const {data,error}=await client().from("eventos").select("id,nome_evento,tipo_evento,data_evento,horario_inicio,horario_fim,horario_montagem,quantidade_convidados,status,valor_contratado,clientes(nome)").order("data_evento",{ascending:false}).limit(100);
   if(error){emptyRow(body,7,"Não foi possível carregar os eventos.");setMessage("events-message","Confira a permissão de leitura da tabela eventos.");console.error("Eventos:",error);return;}
-  eventsCalendarRows=data||[];renderEventsCalendar();
-  if(!data.length){emptyRow(body,7,"Nenhum evento cadastrado ainda.");return;}body.replaceChildren();
+  if(!data.length){emptyRow(body,7,"Nenhum evento cadastrado ainda.");}else body.replaceChildren();
   data.forEach(event=>{const tr=document.createElement("tr");cell(tr,event.nome_evento);cell(tr,event.clientes?.nome||"—");const eventStart=event.horario_inicio?String(event.horario_inicio).slice(0,5):"";const eventEnd=event.horario_fim?String(event.horario_fim).slice(0,5):"";const eventSetup=event.horario_montagem?String(event.horario_montagem).slice(0,5):"";const eventSchedule=eventStart?(eventStart+(eventEnd?"–"+eventEnd:"")):(eventSetup?"Montagem "+eventSetup:"Horário não informado");cell(tr,formatDate(event.data_evento)+" · "+eventSchedule);cell(tr,number(event.quantidade_convidados));const status=cell(tr,event.status);status.firstChild?.classList?.add("status-pill");cell(tr,money(event.valor_contratado));const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Ver detalhes";button.addEventListener("click",()=>showEventDetails(event.id));action.append(button);body.append(tr);});
+  await loadCalendarEvents();
 }
 
 function setCommercialTab(tab){
@@ -730,9 +762,9 @@ el("quote-form").addEventListener("submit",async event=>{
 document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListener("click",()=>setCommercialTab(button.dataset.commercialTab)));
 el("commercial-refresh").addEventListener("click",loadCommercial);
 el("events-refresh").addEventListener("click",loadEvents);
-el("calendar-prev").addEventListener("click",()=>{eventsCalendarMonth=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth()-1,1);renderEventsCalendar();});
-el("calendar-next").addEventListener("click",()=>{eventsCalendarMonth=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth()+1,1);renderEventsCalendar();});
-el("calendar-today").addEventListener("click",()=>{eventsCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderEventsCalendar();});
+el("calendar-prev").addEventListener("click",()=>{eventsCalendarMonth=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth()-1,1);loadCalendarEvents();});
+el("calendar-next").addEventListener("click",()=>{eventsCalendarMonth=new Date(eventsCalendarMonth.getFullYear(),eventsCalendarMonth.getMonth()+1,1);loadCalendarEvents();});
+el("calendar-today").addEventListener("click",()=>{eventsCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);loadCalendarEvents();});
 el("event-detail-close").addEventListener("click",()=>el("event-detail-panel").classList.add("hidden"));
 el("lead-detail-close").addEventListener("click",()=>el("lead-detail-panel").classList.add("hidden"));
 el("quote-detail-close").addEventListener("click",()=>el("quote-detail-panel").classList.add("hidden"));
