@@ -149,7 +149,7 @@
         </section>
 
         <section id="section-estoque" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Estoque</h2></div><button type="button" id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
+          <div class="welcome-row"><div><h2>Estoque</h2></div></div>
           <div class="subnav" role="group" aria-label="Áreas do estoque"><button type="button" class="subnav-button active" data-stock-tab="produtos">Produtos</button><button type="button" class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button type="button" class="subnav-button" data-stock-tab="compras">Compras</button><button type="button" class="subnav-button" data-stock-tab="saidas">Saída de produtos</button><button type="button" class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
           <div id="stock-produtos-panel" class="stock-tab-panel">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo produto</h2></div></div>
@@ -187,7 +187,8 @@
                   <div id="purchase-invoice-options" class="hidden">
                     <div class="invoice-tool-actions">
                       <button type="button" id="purchase-qr-start" class="secondary-button">Ler QR Code</button>
-                      <label class="invoice-file-button">Fotografar / selecionar nota<input id="purchase-invoice-image" type="file" accept="image/*"></label>
+                      <label class="invoice-file-button">Tirar foto<input id="purchase-invoice-camera" type="file" accept="image/*" capture="environment"></label>
+                       <label class="invoice-file-button">Escolher imagem<input id="purchase-invoice-image" type="file" accept="image/*"></label>
                     </div>
                     <div id="purchase-qr-reader" class="purchase-qr-reader hidden"></div>
                     <p id="purchase-reader-message" class="message" role="status">Escolha ler o QR Code ou fotografar/selecionar a nota.</p>
@@ -224,10 +225,11 @@
             </article>
             <article class="panel"><div class="panel-heading"><div><h2>Histórico de movimentações</h2></div></div><div class="table-wrap"><table><thead id="stock-history-head"></thead><tbody id="stock-history-table"><tr><td class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="stock-history-message" class="message" role="status"></p></article>
           </div>
+          <div class="form-actions section-refresh-actions"><button type="button" id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
         </section>
         
         <section id="section-financeiro" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Financeiro</h2></div><button type="button" id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
+          <div class="welcome-row"><div><h2>Financeiro</h2></div></div>
           <div class="subnav" role="group" aria-label="Áreas financeiras">
             <button type="button" class="subnav-button active" data-finance-tab="resumo">Resumo</button>
             <button type="button" class="subnav-button" data-finance-tab="recebimentos">Recebimentos</button>
@@ -279,6 +281,7 @@
           <div id="finance-resultados-panel" class="finance-tab-panel hidden">
             <article class="panel"><div class="panel-heading"><div><h2>Resultado operacional por evento</h2></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Data</th><th>Contratado</th><th>Recebido</th><th>Saldo</th><th>Custos</th><th>Resultado</th><th>Margem</th></tr></thead><tbody id="finance-results-table"><tr><td colspan="8" class="empty-state">Carregue os resultados.</td></tr></tbody></table></div><p id="finance-results-message" class="message" role="status"></p></article>
           </div>
+          <div class="form-actions section-refresh-actions"><button type="button" id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
         </section>
 
         <section id="section-equipe" class="content-section hidden">
