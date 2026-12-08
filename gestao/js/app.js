@@ -299,14 +299,30 @@ async function loadTeamAssignments(){
   body.replaceChildren();data.forEach(row=>{const tr=document.createElement("tr");cell(tr,row.eventos?.nome_evento||"—");cell(tr,row.colaboradores?.nome||"—");cell(tr,row.funcao);cell(tr,money(row.valor_combinado));cell(tr,money(row.valor_pago));cell(tr,money(Math.max(0,Number(row.valor_combinado||0)-Number(row.valor_pago||0))));const action=cell(tr,"");const button=document.createElement("button");button.type="button";button.className="table-action";button.textContent="Registrar pagamento";button.addEventListener("click",()=>registerTeamPayment(row));action.append(button);body.append(tr);});
 }
 async function registerTeamPayment(row){
-  const due=Math.max(0,Number(row.valor_combinado||0)-Number(row.valor_pago||0));if(due<=0){alert("Este colaborador já recebeu o valor combinado.");return;}
+  const previousPaid=row.valor_pago;
+  const due=Math.max(0,Number(row.valor_combinado||0)-Number(previousPaid||0));
+  if(due<=0){alert("Este colaborador já recebeu o valor combinado.");return;}
   const amount=window.prompt("Valor pago agora (saldo: "+money(due)+")");if(amount===null)return;
-  const value=Number(amount.replace(",", "."));if(!Number.isFinite(value)||value<=0||value>due){alert("Informe um valor válido, maior que zero e até o saldo pendente.");return;}
+  const value=Number(amount.replace(",", "."));
+  if(!Number.isFinite(value)||value<=0||value>due){alert("Informe um valor válido, maior que zero e até o saldo pendente.");return;}
   const method=window.prompt("Forma de pagamento (Pix, dinheiro, transferência...)");if(method===null)return;
-  const total=Number(row.valor_pago||0)+value,paid=total>=Number(row.valor_combinado||0);
-  const {error}=await client().from("equipe_eventos").update({valor_pago:total,data_pagamento:localDateISO(),forma_pagamento:method.trim()||null,status_pagamento:paid?"pago":"pendente"}).eq("id",row.id);
-  if(error){setMessage("team-assignments-message","Não foi possível registrar o pagamento.");console.error("Pagamento equipe:",error);return;}
-  await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+  const total=Number(previousPaid||0)+value,paid=total>=Number(row.valor_combinado||0);
+  try{
+    let update=client().from("equipe_eventos").update({valor_pago:total,data_pagamento:localDateISO(),forma_pagamento:method.trim()||null,status_pagamento:paid?"pago":"pendente"}).eq("id",row.id);
+    update=previousPaid===null||previousPaid===undefined?update.is("valor_pago",null):update.eq("valor_pago",previousPaid);
+    const {data,error}=await update.select("id");
+    if(error)throw error;
+    if(!data?.length){
+      setMessage("team-assignments-message","O pagamento não foi registrado porque os dados foram alterados por outra operação. Atualize a equipe e confira o saldo antes de tentar novamente.");
+      await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+      return;
+    }
+    setMessage("team-assignments-message","Pagamento registrado.");
+    await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+  }catch(error){
+    setMessage("team-assignments-message","Não foi possível confirmar o pagamento. Atualize a equipe e confira o saldo antes de tentar novamente.");
+    console.error("Pagamento equipe:",error);
+  }
 }
 async function loadTeamHistory(){
   const body=el("team-history-table");if(!body)return;emptyRow(body,7,"Carregando histórico…");setMessage("team-history-message","");
