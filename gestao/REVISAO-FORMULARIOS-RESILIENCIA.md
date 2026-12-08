@@ -54,3 +54,32 @@ Adicionar tratamento uniforme `try/catch/finally` aos formulários, restaurando 
 ## Limitações
 
 Esta revisão é estática. Não comprova que as policies protegem corretamente cada operação, que as RPCs funcionam no banco atual, nem que os formulários completam gravações reais. Essas conclusões dependem da importação do schema e da homologação no projeto separado.
+
+## Rechecagem do código atual — 07/12/2026
+
+Na versão atual de `gestao/js/app.js`, foram confirmados 12 handlers `submit`: 11 administrativos e o login.
+
+### Formulários administrativos com gravação simples
+- colaboradores;
+- equipe_eventos;
+- pagamentos;
+- despesas;
+- produtos;
+- fornecedores;
+- ajustes de estoque via RPC;
+- clientes;
+- leads.
+
+Esses handlers restauram o botão nos caminhos de resposta normal, mas ainda não usam uma proteção geral `try/finally`. Uma exceção inesperada antes da restauração pode deixar o botão desabilitado. Uma falha de rede também pode produzir resultado incerto: antes de permitir novo envio, a interface deve orientar a conferir se o registro foi criado, em vez de fazer retry automático.
+
+### Fluxos que não devem receber apenas um try/finally superficial
+- **Compras:** cabeçalho e item são gravados em duas chamadas; a compra pode existir sem item. O próprio frontend alerta para não repetir o envio após falha do item.
+- **Orçamentos:** vínculo do lead, cabeçalho e item são operações separadas; podem existir alterações parciais.
+- **Confirmação de compra:** RPC atual tem ACL incompatível com chamada direta pelo papel authenticated, conforme auditoria anterior.
+- **Pagamento de equipe:** cálculo acumulado no navegador pode perder atualizações concorrentes.
+- **Baixa de recebimento:** atualização direta de status ainda precisa ser condicional/idempotente no banco.
+
+### Decisão desta etapa
+Não foi feita alteração automática em todos os handlers. Colocar `try/catch/finally` em volta de um fluxo não torna suas gravações atômicas e não resolve timeout com resultado desconhecido. Antes de alterar esses fluxos, precisamos homologar as operações transacionais no projeto Supabase descartável.
+
+**Critério para próxima implementação:** primeiro disponibilizar o schema completo no projeto de testes e conferir as definições reais de tabelas, funções, triggers, policies, grants e views. Depois, corrigir os fluxos transacionais; por último, padronizar o tratamento de exceções na interface sem ocultar a possibilidade de uma gravação já ter sido concluída.
