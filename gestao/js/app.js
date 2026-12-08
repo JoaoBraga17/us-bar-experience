@@ -427,9 +427,15 @@ async function loadPayments(){
 }
 async function markPaymentAsPaid(paymentId){
   if(!window.confirm("Confirmar que este recebimento foi pago?"))return;
-  const {error}=await client().from("pagamentos").update({status:"pago",data_pagamento:localDateISO()}).eq("id",paymentId);
-  if(error){setMessage("payments-message","Não foi possível atualizar o recebimento.");console.error("Atualizar pagamento:",error);return;}
-  setMessage("payments-message","Recebimento atualizado como pago.");await Promise.all([loadPayments(),loadFinanceSummary()]);
+  setMessage("payments-message","");
+  try{
+    const {data,error}=await client().from("pagamentos").update({status:"pago",data_pagamento:localDateISO()}).eq("id",paymentId).eq("status","pendente").select("id");
+    if(error){setMessage("payments-message","Não foi possível atualizar o recebimento.");console.error("Atualizar pagamento:",error);return;}
+    if(!data?.length){setMessage("payments-message","Este recebimento já foi atualizado ou não está mais pendente. A lista será atualizada.");await loadPayments();return;}
+    setMessage("payments-message","Recebimento atualizado como pago.");await Promise.all([loadPayments(),loadFinanceSummary()]);
+  }catch(error){
+    setMessage("payments-message","Não foi possível confirmar o resultado da atualização. Atualize a lista antes de tentar novamente.");console.error("Erro ao atualizar recebimento:",error);
+  }
 }
 async function loadExpenses(){
   const body=el("expenses-table");if(!body)return;emptyRow(body,6,"Carregando despesas…");setMessage("expenses-message","");
