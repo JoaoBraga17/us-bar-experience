@@ -474,13 +474,19 @@ el("payment-modality").addEventListener("change",event=>{
 });
 el("payment-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Registrar recebimento");setMessage("payment-form-message","");
-  const modality=v.modalidade,installment=modality==="parcela",part=installment?Number(v.parcela_numero):null,total=installment?Number(v.total_parcelas):null;
-  if(installment&&(!Number.isInteger(part)||!Number.isInteger(total)||part<1||total<1||part>total)){setBusy(button,false,"Registrar recebimento");setMessage("payment-form-message","Confira o número e o total de parcelas.");return;}
-  const payload={evento_id:v.evento_id||null,descricao:v.descricao.trim(),valor:Number(v.valor),forma_pagamento:v.forma_pagamento.trim()||null,status:"pendente",data_vencimento:v.data_vencimento||null,modalidade,parcela_numero:part,total_parcelas:total,referencia:v.referencia.trim()||null,observacoes:v.observacoes.trim()||null};
-  const {error}=await client().from("pagamentos").insert(payload);setBusy(button,false,"Registrar recebimento");
-  if(error){setMessage("payment-form-message","Não foi possível registrar o recebimento. Revise os dados e permissões.");console.error("Novo recebimento:",error);return;}
-  form.reset();el("payment-modality").value="avulso";el("payment-installment-number-field").classList.add("hidden");el("payment-installment-total-field").classList.add("hidden");form.elements.parcela_numero.required=false;form.elements.total_parcelas.required=false;
-  setMessage("payment-form-message","Recebimento previsto registrado.");await Promise.all([loadPayments(),loadFinanceSummary()]);
+  try{
+    const modality=v.modalidade,installment=modality==="parcela",amount=Number(v.valor),part=installment?Number(v.parcela_numero):null,total=installment?Number(v.total_parcelas):null;
+    if(!v.descricao.trim()||!Number.isFinite(amount)||amount<=0){setMessage("payment-form-message","Informe uma descrição e um valor positivo válido.");return;}
+    if(!["avulso","parcela"].includes(modality)){setMessage("payment-form-message","Selecione uma modalidade de recebimento válida.");return;}
+    if(installment&&(!Number.isInteger(part)||!Number.isInteger(total)||part<1||total<1||part>total)){setMessage("payment-form-message","Confira o número e o total de parcelas.");return;}
+    const payload={evento_id:v.evento_id||null,descricao:v.descricao.trim(),valor:amount,forma_pagamento:v.forma_pagamento.trim()||null,status:"pendente",data_vencimento:v.data_vencimento||null,modalidade,parcela_numero:part,total_parcelas:total,referencia:v.referencia.trim()||null,observacoes:v.observacoes.trim()||null};
+    const {error}=await client().from("pagamentos").insert(payload);
+    if(error){setMessage("payment-form-message","Não foi possível registrar o recebimento. Revise os dados e permissões.");console.error("Novo recebimento:",error);return;}
+    form.reset();el("payment-modality").value="avulso";el("payment-installment-number-field").classList.add("hidden");el("payment-installment-total-field").classList.add("hidden");form.elements.parcela_numero.required=false;form.elements.total_parcelas.required=false;
+    setMessage("payment-form-message","Recebimento previsto registrado.");await Promise.all([loadPayments(),loadFinanceSummary()]);
+  }catch(error){
+    setMessage("payment-form-message","Ocorreu uma falha ao registrar. Atualize os recebimentos antes de tentar novamente.");console.error("Erro novo recebimento:",error);
+  }finally{setBusy(button,false,"Registrar recebimento");}
 });
 el("expense-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar despesa");setMessage("expense-form-message","");
@@ -625,27 +631,50 @@ el("adjustment-type").addEventListener("change",event=>{
 });
 el("adjustment-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Registrar ajuste");setMessage("adjustment-form-message","");
-  const qty=Number(v.quantidade),cost=v.custo_unitario===""?null:Number(v.custo_unitario);
-  if(v.tipo==="entrada"&&(cost===null||cost<0)){setBusy(button,false,"Registrar ajuste");setMessage("adjustment-form-message","Informe o custo unitário para uma entrada.");return;}
-  if(v.tipo==="saida"&&!window.confirm("Registrar esta saída manual? O sistema verificará o saldo e consumirá os lotes pela ordem FIFO.")){setBusy(button,false,"Registrar ajuste");return;}
-  const {error}=await client().rpc("registrar_ajuste_estoque",{p_produto_id:v.produto_id,p_tipo:v.tipo,p_quantidade:qty,p_motivo:v.motivo.trim(),p_custo_unitario:cost});
-  setBusy(button,false,"Registrar ajuste");
-  if(error){setMessage("adjustment-form-message","Não foi possível registrar o ajuste. Confira o saldo e os dados.");console.error("Ajuste de estoque:",error);return;}
-  form.reset();el("adjustment-type").value="entrada";el("adjustment-cost-field").classList.remove("hidden");el("adjustment-cost-field").querySelector("input").required=true;
-  setMessage("adjustment-form-message","Ajuste registrado.");await Promise.all([loadProducts(),loadStockHistory()]);
+  try{
+    const qty=Number(v.quantidade),cost=v.custo_unitario===""?null:Number(v.custo_unitario);
+    if(!v.produto_id||!["entrada","saida"].includes(v.tipo)||!Number.isFinite(qty)||qty<=0||v.motivo.trim().length<3){setMessage("adjustment-form-message","Selecione o produto, informe quantidade positiva e um motivo com pelo menos 3 caracteres.");return;}
+    if(v.tipo==="entrada"&&(cost===null||!Number.isFinite(cost)||cost<0)){setMessage("adjustment-form-message","Informe um custo unitário válido (zero ou maior) para uma entrada.");return;}
+    if(v.tipo==="saida"&&!window.confirm("Registrar esta saída manual? O sistema verificará o saldo e consumirá os lotes pela ordem FIFO."))return;
+    const {error}=await client().rpc("registrar_ajuste_estoque",{p_produto_id:v.produto_id,p_tipo:v.tipo,p_quantidade:qty,p_motivo:v.motivo.trim(),p_custo_unitario:cost});
+    if(error){setMessage("adjustment-form-message","Não foi possível registrar o ajuste. Confira o saldo e os dados.");console.error("Ajuste de estoque:",error);return;}
+    form.reset();el("adjustment-type").value="entrada";el("adjustment-cost-field").classList.remove("hidden");el("adjustment-cost-field").querySelector("input").required=true;
+    setMessage("adjustment-form-message","Ajuste registrado.");await Promise.all([loadProducts(),loadStockHistory()]);
+  }catch(error){
+    setMessage("adjustment-form-message","Ocorreu uma falha ao registrar. Atualize o estoque antes de tentar novamente.");console.error("Erro ajuste estoque:",error);
+  }finally{setBusy(button,false,"Registrar ajuste");}
 });
 document.querySelectorAll("[data-stock-tab]").forEach(button=>button.addEventListener("click",()=>setStockTab(button.dataset.stockTab)));
 el("stock-refresh").addEventListener("click",loadStock);
 
-el("client-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar cliente");const payload={nome:v.nome.trim(),telefone:v.telefone.trim()||null,email:v.email.trim()||null,observacoes:v.observacoes.trim()||null};const {error}=await client().from("clientes").insert(payload);setBusy(button,false,"Salvar cliente");if(error){setMessage("client-form-message","Não foi possível salvar o cliente. Revise os dados e permissões.");console.error("Salvar cliente:",error);return;}form.reset();setMessage("client-form-message","Cliente salvo.");await loadClients();});
+el("client-form").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar cliente");setMessage("client-form-message","");
+  try{
+    const email=v.email.trim();if(!v.nome.trim()){setMessage("client-form-message","Informe o nome do cliente.");return;}
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage("client-form-message","Confira o formato do e-mail informado.");return;}
+    const payload={nome:v.nome.trim(),telefone:v.telefone.trim()||null,email:email||null,observacoes:v.observacoes.trim()||null};
+    const {error}=await client().from("clientes").insert(payload);
+    if(error){setMessage("client-form-message","Não foi possível salvar o cliente. Revise os dados e permissões.");console.error("Salvar cliente:",error);return;}
+    form.reset();setMessage("client-form-message","Cliente salvo.");await loadClients();
+  }catch(error){
+    setMessage("client-form-message","Ocorreu uma falha ao salvar. Atualize a carteira de clientes antes de tentar novamente.");console.error("Erro salvar cliente:",error);
+  }finally{setBusy(button,false,"Salvar cliente");}
+});
 el("lead-origin").addEventListener("change",event=>{el("indicated-by-field").classList.toggle("hidden",event.target.value!=="Indicação");});
 el("lead-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget;const values=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar lead");setMessage("lead-form-message","");
-  const payload={nome_contato:values.nome_contato.trim(),telefone:values.telefone.trim()||null,email:values.email.trim()||null,tipo_evento:values.tipo_evento.trim()||null,data_evento:values.data_evento||null,quantidade_convidados:values.quantidade_convidados?Number(values.quantidade_convidados):null,origem:values.origem,indicado_por:values.origem==="Indicação"?(values.indicado_por.trim()||null):null,observacoes:values.observacoes.trim()||null};
-  const {error}=await client().from("leads").insert(payload);
-  setBusy(button,false,"Salvar lead");
-  if(error){setMessage("lead-form-message","Não foi possível salvar o lead. Revise os campos e permissões.");console.error("Salvar lead:",error);return;}
-  form.reset();form.elements.origem.value="US Bar Experience";el("indicated-by-field").classList.add("hidden");setMessage("lead-form-message","Lead salvo.");await loadLeads();
+  event.preventDefault();const form=event.currentTarget,values=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar lead");setMessage("lead-form-message","");
+  try{
+    const guests=values.quantidade_convidados===""?null:Number(values.quantidade_convidados),email=values.email.trim();
+    if(!values.nome_contato.trim()||!values.origem){setMessage("lead-form-message","Informe o nome do contato e a origem.");return;}
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage("lead-form-message","Confira o formato do e-mail informado.");return;}
+    if(guests!==null&&(!Number.isInteger(guests)||guests<1)){setMessage("lead-form-message","A quantidade de convidados deve ser um número inteiro maior que zero.");return;}
+    const payload={nome_contato:values.nome_contato.trim(),telefone:values.telefone.trim()||null,email:email||null,tipo_evento:values.tipo_evento.trim()||null,data_evento:values.data_evento||null,quantidade_convidados:guests,origem:values.origem,indicado_por:values.origem==="Indicação"?(values.indicado_por.trim()||null):null,observacoes:values.observacoes.trim()||null};
+    const {error}=await client().from("leads").insert(payload);
+    if(error){setMessage("lead-form-message","Não foi possível salvar o lead. Revise os campos e permissões.");console.error("Salvar lead:",error);return;}
+    form.reset();form.elements.origem.value="US Bar Experience";el("indicated-by-field").classList.add("hidden");setMessage("lead-form-message","Lead salvo.");await loadLeads();
+  }catch(error){
+    setMessage("lead-form-message","Ocorreu uma falha ao salvar. Atualize o funil comercial antes de tentar novamente.");console.error("Erro salvar lead:",error);
+  }finally{setBusy(button,false,"Salvar lead");}
 });
 el("quote-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Criar orçamento");setMessage("quote-form-message","");
