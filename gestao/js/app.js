@@ -320,18 +320,31 @@ async function loadTeamHistory(){
   history.data.forEach(row=>{const total=totals.get(row.colaborador_id)||{};const tr=document.createElement("tr");cell(tr,row.colaborador);cell(tr,row.funcao);cell(tr,number(row.total_eventos_trabalhados));cell(tr,formatDate(row.ultima_participacao));cell(tr,money(total.total_combinado));cell(tr,money(total.total_recebido));cell(tr,money(total.total_pendente));body.append(tr);});
 }
 el("collaborator-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar colaborador");
-  const {error}=await client().from("colaboradores").insert({nome:v.nome.trim(),funcao:v.funcao.trim()||null,ativo:v.ativo==="true"});
-  setBusy(button,false,"Cadastrar colaborador");
-  if(error){setMessage("collaborator-form-message","Não foi possível cadastrar. Confira os campos disponíveis na tabela colaboradores.");console.error("Cadastro colaborador:",error);return;}
-  form.reset();setMessage("collaborator-form-message","Colaborador cadastrado.");await loadCollaborators();
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar colaborador");setMessage("collaborator-form-message","");
+  try{
+    if(!v.nome.trim()){setMessage("collaborator-form-message","Informe o nome do colaborador.");return;}
+    const {error}=await client().from("colaboradores").insert({nome:v.nome.trim(),funcao:v.funcao.trim()||null,ativo:v.ativo==="true"});
+    if(error){setMessage("collaborator-form-message","Não foi possível cadastrar. Confira os campos disponíveis na tabela colaboradores.");console.error("Cadastro colaborador:",error);return;}
+    form.reset();setMessage("collaborator-form-message","Colaborador cadastrado.");await loadCollaborators();
+  }catch(error){
+    setMessage("collaborator-form-message","Ocorreu uma falha ao cadastrar. Atualize a lista de colaboradores antes de tentar novamente.");console.error("Erro cadastro colaborador:",error);
+  }finally{
+    setBusy(button,false,"Cadastrar colaborador");
+  }
 });
 el("team-assignment-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Adicionar à equipe");
-  const {error}=await client().from("equipe_eventos").insert({evento_id:v.evento_id,colaborador_id:v.colaborador_id,funcao:v.funcao.trim(),valor_combinado:Number(v.valor_combinado),observacoes:v.observacoes.trim()||null});
-  setBusy(button,false,"Adicionar à equipe");
-  if(error){setMessage("team-assignment-message","Não foi possível adicionar o colaborador ao evento.");console.error("Vínculo equipe/evento:",error);return;}
-  form.reset();setMessage("team-assignment-message","Colaborador vinculado ao evento.");await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Adicionar à equipe");setMessage("team-assignment-message","");
+  try{
+    const agreed=Number(v.valor_combinado);
+    if(!v.evento_id||!v.colaborador_id||!v.funcao.trim()||!Number.isFinite(agreed)||agreed<0){setMessage("team-assignment-message","Selecione evento e colaborador, informe a função e um valor combinado válido.");return;}
+    const {error}=await client().from("equipe_eventos").insert({evento_id:v.evento_id,colaborador_id:v.colaborador_id,funcao:v.funcao.trim(),valor_combinado:agreed,observacoes:v.observacoes.trim()||null});
+    if(error){setMessage("team-assignment-message","Não foi possível adicionar o colaborador ao evento.");console.error("Vínculo equipe/evento:",error);return;}
+    form.reset();setMessage("team-assignment-message","Colaborador vinculado ao evento.");await Promise.all([loadTeamAssignments(),loadTeamHistory()]);
+  }catch(error){
+    setMessage("team-assignment-message","Ocorreu uma falha ao adicionar. Atualize a equipe do evento antes de tentar novamente.");console.error("Erro vínculo equipe/evento:",error);
+  }finally{
+    setBusy(button,false,"Adicionar à equipe");
+  }
 });
 document.querySelectorAll(".team-subnav-button").forEach(button=>button.addEventListener("click",()=>setTeamTab(button.dataset.teamTab)));
 el("team-refresh").addEventListener("click",loadTeam);
