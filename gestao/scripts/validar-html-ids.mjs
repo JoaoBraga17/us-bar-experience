@@ -29,6 +29,13 @@ if (!css.includes("@media (max-width: 640px)")) {
 }
 
 
+
+const formIds = [...html.matchAll(/<form\\b[^>]*\\bid="([^"]+)"/g)].map((match) => match[1]);
+const submitHandlerIds = [...js.matchAll(/el\\("([^"]+)"\\)\\.addEventListener\\("submit"/g)].map((match) => match[1]);
+if (/loginForm\\.addEventListener\\("submit"/.test(js) && formIds.includes("login-form")) submitHandlerIds.push("login-form");
+const formsWithoutHandlers = formIds.filter((id) => !submitHandlerIds.includes(id));
+const handlersWithoutForms = submitHandlerIds.filter((id) => !formIds.includes(id));
+
 const htmlIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const idSet = new Set(htmlIds);
 const duplicates = [...new Set(htmlIds.filter((id, index) => htmlIds.indexOf(id) !== index))];
@@ -76,12 +83,14 @@ for (const config of supabaseConfigs) {
   }
 }
 
-if (duplicates.length || missing.length || unsafe.length || credentialIssues.length || manifestIssues.length) {
+if (duplicates.length || missing.length || unsafe.length || credentialIssues.length || manifestIssues.length || formsWithoutHandlers.length || handlersWithoutForms.length) {
   if (duplicates.length) console.error("IDs duplicados no HTML:", duplicates.join(", "));
   if (missing.length) console.error("IDs usados no JavaScript e ausentes no HTML:", missing.join(", "));
   if (unsafe.length) console.error("Padrões inseguros encontrados no JavaScript:", unsafe.join(", "));
   if (credentialIssues.length) console.error("Problemas nas chaves frontend do Supabase:", credentialIssues.join("; "));
   if (manifestIssues.length) console.error("Problemas de acesso móvel/PWA:", manifestIssues.join("; "));
+  if (formsWithoutHandlers.length) console.error("Formulários sem handler submit:", formsWithoutHandlers.join(", "));
+  if (handlersWithoutForms.length) console.error("Handlers submit sem formulário:", handlersWithoutForms.join(", "));
   process.exit(1);
 }
 
@@ -89,6 +98,7 @@ console.log(
   "Validação concluída: " +
     idSet.size +
     " IDs únicos no HTML; " +
+    formIds.length + " formulários e " + submitHandlerIds.length + " handlers submit conferidos; " +
     new Set(references).size +
     " referências estáticas conferidas; manifesto, ícone e responsividade móvel verificados; nenhum sink de HTML/JavaScript bloqueado encontrado; chaves frontend sem credencial service_role."
 );
