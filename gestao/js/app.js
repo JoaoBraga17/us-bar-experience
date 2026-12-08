@@ -747,7 +747,21 @@ document.addEventListener("keydown",event=>{
   });
 });
 el("refresh-button").addEventListener("click",loadDashboard);
-el("logout-button").addEventListener("click",async()=>{if(client())await client().auth.signOut();showLogin("Sessão encerrada.");});
+el("logout-button").addEventListener("click",async()=>{
+  const button=el("logout-button");button.disabled=true;
+  try{
+    if(client()){
+      const {error}=await client().auth.signOut();
+      if(error)throw error;
+    }
+    showLogin("Sessão encerrada.");
+  }catch(error){
+    setMessage("login-message","Não foi possível confirmar o encerramento da sessão. Feche esta janela e entre novamente apenas após verificar o estado do acesso.");
+    console.error("Encerrar sessão:",error);
+  }finally{
+    button.disabled=false;
+  }
+});
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.section)));
 document.querySelectorAll("[data-home-nav]").forEach(button=>button.addEventListener("click",()=>showSection("inicio")));
 el("privacy-toggle").addEventListener("click",()=>{
