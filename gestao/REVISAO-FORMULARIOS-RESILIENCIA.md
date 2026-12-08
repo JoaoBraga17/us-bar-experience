@@ -1,0 +1,56 @@
+# Revisão de formulários e resiliência — US Bar Gestão
+
+Data da revisão: 07/12/2026  
+Branch: `desenvolvimento-us-bar-gestao`
+
+## Escopo
+
+Revisão estática do HTML, CSS e JavaScript da Gestão. Nenhuma operação foi executada no Supabase e nenhum dado foi alterado.
+
+## Resultado da inspeção estática
+
+- Os 12 formulários declarados no HTML possuem identificadores e handlers correspondentes no JavaScript.
+- O arquivo principal não utiliza `innerHTML`, `outerHTML`, `eval` ou `document.write`.
+- O código possui 3 chamadas RPC no frontend e 28 limites explícitos de consulta `.limit()`; os limites já estão detalhados na revisão de paginação.
+- Os formulários administrativos fazem gravações diretamente por Supabase JS em tabelas protegidas por RLS.
+- O login já possui `try/catch/finally` e restaura o botão mesmo após falha.
+- A maioria dos formulários administrativos usa `setBusy(true)` e depois `setBusy(false)` em caminhos normais, mas não protege toda a operação com `try/finally`. Uma exceção inesperada ou falha de rede pode deixar o botão visualmente ocupado e impedir nova tentativa até recarregar a página.
+
+## Riscos que exigem correção antes da homologação
+
+### 1. Compras com múltiplas gravações
+
+O formulário cria primeiro o registro em `compras` e depois grava o item em `itens_compra`. Se a segunda operação falhar, permanece uma compra sem item. A interface não deve tentar compensar isso com exclusão automática no navegador. A correção deve ser uma RPC transacional no banco, com validação de administrador, idempotência e retorno claro.
+
+A RPC `confirmar_compra` também possui ACL restrita ao papel de banco `postgres`, enquanto o frontend autenticado tenta chamá-la diretamente. O fluxo precisa de wrapper seguro com verificação de administrador; não conceder execução irrestrita à função atual.
+
+### 2. Orçamentos com múltiplas gravações
+
+O fluxo pode atualizar o lead, criar o orçamento e inserir o item em operações separadas. Falha intermediária pode deixar vínculos ou registros parciais. Consolidar em uma única operação transacional no banco.
+
+### 3. Escala e pagamentos de equipe
+
+O cadastro de vínculo em `equipe_eventos` é uma gravação direta. Ainda não há validação transacional confirmada de conflito de agenda, limite de capacidade simultânea ou bloqueios por profissional. Pagamentos acumulados não devem depender de cálculo baseado somente no valor lido no navegador, pois operações concorrentes podem sobrescrever resultados.
+
+### 4. Recebimentos e despesas
+
+O frontend insere lançamentos diretamente. Mudanças de status e baixa de recebimentos precisam ser condicionais e idempotentes no banco, para impedir dupla confirmação por cliques repetidos ou concorrência.
+
+### 5. Recuperação de erros na interface
+
+Adicionar tratamento uniforme `try/catch/finally` aos formulários, restaurando o botão em qualquer caminho e apresentando mensagens sem expor detalhes internos do banco. Não esconder erros técnicos dos logs de desenvolvimento.
+
+## Ordem segura de implementação
+
+1. Importar somente o schema para o projeto Supabase de testes.
+2. Confirmar colunas, constraints, funções, triggers, policies e grants no banco de testes.
+3. Criar e testar RPCs transacionais para compra e orçamento.
+4. Corrigir autorização de `confirmar_compra` sem ampliar permissões desnecessariamente.
+5. Criar operações seguras para pagamentos e recebimentos concorrentes.
+6. Aplicar tratamento uniforme de erros e estado ocupado nos formulários.
+7. Executar testes de sucesso, falha intermediária, clique repetido, concorrência e permissões com dados fictícios.
+8. Só depois avaliar publicação e acesso móvel.
+
+## Limitações
+
+Esta revisão é estática. Não comprova que as policies protegem corretamente cada operação, que as RPCs funcionam no banco atual, nem que os formulários completam gravações reais. Essas conclusões dependem da importação do schema e da homologação no projeto separado.
