@@ -65,3 +65,17 @@ Os formulários e ações aguardam operações assíncronas e restauram os botõ
 - Não executar migrations no projeto principal durante a fase de desenvolvimento.
 
 **Limitação desta auditoria:** não foram inspecionadas aqui as definições SQL completas de todas as tabelas, constraints, policies e funções. As correções de banco não devem ser geradas como SQL executável até esses detalhes serem conferidos no projeto descartável.
+
+## Atualização — pagamento parcial de equipe (07/12/2026)
+
+A revisão do handler `registerTeamPayment(row)` confirmou um risco concorrente específico:
+
+- O frontend calcula o saldo usando o valor de `row.valor_pago` carregado anteriormente.
+- Em seguida, grava o novo total com `UPDATE equipe_eventos` por ID.
+- Se dois lançamentos forem feitos quase ao mesmo tempo a partir do mesmo saldo antigo, ambos podem calcular o mesmo total e a última gravação pode sobrescrever a primeira.
+- A validação no navegador impede valor acima do saldo que a tela conhece, mas não protege contra concorrência nem substitui validação no banco.
+- A operação também não registra um lançamento individual de pagamento; atualiza apenas o acumulado da linha de equipe. Não presumir que exista trilha detalhada de cada parcela paga.
+
+**Correção necessária na homologação:** criar RPC transacional protegida por verificação de administrador. A função deve bloquear a linha de `equipe_eventos` (`FOR UPDATE`), reler o saldo atual dentro da transação, validar o valor recebido, atualizar o acumulado e registrar histórico detalhado do lançamento (se a estrutura de auditoria permitir). A resposta deve informar o novo saldo e o status. Não corrigir concedendo permissão ampla de UPDATE nem confiar no valor enviado pelo navegador.
+
+**Status:** risco confirmado por inspeção estática; nenhuma operação real foi executada. Correção depende do schema completo e de testes no projeto Supabase descartável.
