@@ -517,9 +517,15 @@ async function loadPurchases(){
 async function confirmPurchase(id,button){
   if(!window.confirm("Confirmar esta compra e lançar os itens no estoque? Esta ação atualiza saldos, custos médios, lotes e histórico e não deve ser repetida."))return;
   button.disabled=true;button.textContent="Confirmando…";
-  const {error}=await client().rpc("confirmar_compra",{p_compra_id:id});
-  if(error){button.disabled=false;button.textContent="Confirmar compra";setMessage("purchases-message","Não foi possível confirmar a compra. Revise os itens e as permissões.");console.error("Confirmar compra:",error);return;}
-  setMessage("purchases-message","Compra confirmada e processada.");await Promise.all([loadProducts(),loadPurchases(),loadStockHistory()]);
+  try{
+    const {error}=await client().rpc("confirmar_compra",{p_compra_id:id});
+    if(error){setMessage("purchases-message","Não foi possível confirmar a compra. Revise os itens e as permissões.");console.error("Confirmar compra:",error);return;}
+    setMessage("purchases-message","Compra confirmada e processada.");await Promise.all([loadProducts(),loadPurchases(),loadStockHistory()]);
+  }catch(error){
+    setMessage("purchases-message","A confirmação não retornou uma resposta confiável. Atualize a lista antes de tentar novamente.");console.error("Erro ao confirmar compra:",error);
+  }finally{
+    button.disabled=false;button.textContent="Confirmar compra";
+  }
 }
 function renderGenericHistory(rows){
   const head=el("stock-history-head"),body=el("stock-history-table");head.replaceChildren();
@@ -551,16 +557,23 @@ el("supplier-form").addEventListener("submit",async event=>{
 });
 el("purchase-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar compra em conferência");setMessage("purchase-form-message","");
-  const supplier=stockSuppliers.find(item=>item.id===v.fornecedor_id),product=stockProducts.find(item=>item.id===v.produto_id);
-  if(!supplier||!product){setBusy(button,false,"Salvar compra em conferência");setMessage("purchase-form-message","Selecione um fornecedor e um produto válidos.");return;}
-  const qty=Number(v.quantidade),unit=Number(v.valor_unitario),total=qty*unit;
-  const purchasePayload={fornecedor:supplier.nome,fornecedor_id:supplier.id,numero_nota:v.numero_nota.trim()||null,data_compra:v.data_compra,valor_total:total,forma_pagamento:v.forma_pagamento.trim()||null,observacoes:v.observacoes.trim()||null,status:"registrada"};
-  const created=await client().from("compras").insert(purchasePayload).select("id").single();
-  if(created.error){setBusy(button,false,"Salvar compra em conferência");setMessage("purchase-form-message","Não foi possível registrar a compra.");console.error("Registrar compra:",created.error);return;}
-  const item={compra_id:created.data.id,produto_id:product.id,quantidade:qty,valor_unitario:unit,valor_total:total};
-  const saved=await client().from("itens_compra").insert(item);setBusy(button,false,"Salvar compra em conferência");
-  if(saved.error){setMessage("purchase-form-message","A compra foi criada, mas o item não foi salvo. Não repita o cadastro; revise a compra no banco antes de continuar.");console.error("Item da compra:",saved.error);await loadPurchases();return;}
-  form.reset();setMessage("purchase-form-message","Compra registrada em conferência. O estoque ainda não foi alterado.");await loadPurchases();
+  try{
+    const supplier=stockSuppliers.find(item=>item.id===v.fornecedor_id),product=stockProducts.find(item=>item.id===v.produto_id);
+    const qty=Number(v.quantidade),unit=Number(v.valor_unitario),total=qty*unit;
+    if(!supplier||!product){setMessage("purchase-form-message","Selecione um fornecedor e um produto válidos.");return;}
+    if(!v.data_compra||!Number.isFinite(qty)||qty<=0||!Number.isFinite(unit)||unit<0||!Number.isFinite(total)||total<0){setMessage("purchase-form-message","Informe data, quantidade maior que zero e valor unitário válido.");return;}
+    const purchasePayload={fornecedor:supplier.nome,fornecedor_id:supplier.id,numero_nota:v.numero_nota.trim()||null,data_compra:v.data_compra,valor_total:total,forma_pagamento:v.forma_pagamento.trim()||null,observacoes:v.observacoes.trim()||null,status:"registrada"};
+    const created=await client().from("compras").insert(purchasePayload).select("id").single();
+    if(created.error){setMessage("purchase-form-message","Não foi possível registrar a compra.");console.error("Registrar compra:",created.error);return;}
+    const item={compra_id:created.data.id,produto_id:product.id,quantidade:qty,valor_unitario:unit,valor_total:total};
+    const saved=await client().from("itens_compra").insert(item);
+    if(saved.error){setMessage("purchase-form-message","A compra foi criada, mas o item não foi salvo. Não repita o cadastro; revise a compra no banco antes de continuar.");console.error("Item da compra:",saved.error);await loadPurchases();return;}
+    form.reset();setMessage("purchase-form-message","Compra registrada em conferência. O estoque ainda não foi alterado.");await loadPurchases();
+  }catch(error){
+    setMessage("purchase-form-message","Ocorreu uma falha durante o registro. Confira a lista de compras antes de tentar novamente.");console.error("Erro ao registrar compra:",error);
+  }finally{
+    setBusy(button,false,"Salvar compra em conferência");
+  }
 });
 el("adjustment-type").addEventListener("change",event=>{
   const field=el("adjustment-cost-field"),input=field.querySelector("input");const isEntry=event.target.value==="entrada";
