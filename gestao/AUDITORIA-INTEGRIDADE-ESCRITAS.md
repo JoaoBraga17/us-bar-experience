@@ -79,3 +79,12 @@ A revisão do handler `registerTeamPayment(row)` confirmou um risco concorrente 
 **Correção necessária na homologação:** criar RPC transacional protegida por verificação de administrador. A função deve bloquear a linha de `equipe_eventos` (`FOR UPDATE`), reler o saldo atual dentro da transação, validar o valor recebido, atualizar o acumulado e registrar histórico detalhado do lançamento (se a estrutura de auditoria permitir). A resposta deve informar o novo saldo e o status. Não corrigir concedendo permissão ampla de UPDATE nem confiar no valor enviado pelo navegador.
 
 **Status:** risco confirmado por inspeção estática; nenhuma operação real foi executada. Correção depende do schema completo e de testes no projeto Supabase descartável.
+
+## Atualização — revisão financeira do frontend (07/12/2026)
+
+- O indicador do módulo Financeiro é apresentado corretamente como **“Movimento de caixa registrado”**. A descrição informa que representa recebimentos pagos menos despesas lançadas e que não substitui o lucro operacional dos eventos. Portanto, não renomear esse indicador como lucro.
+- O resumo financeiro consulta até 1.000 pagamentos e 1.000 despesas e soma os resultados no navegador. Acima desse limite, os valores podem ficar incompletos sem aviso. A correção definitiva exige agregação/paginação no banco, com validação de permissões e filtros definidos.
+- O resultado operacional por evento, os indicadores mensais/anuais e o dashboard dependem das views `vw_dashboard_eventos`, `vw_dashboard_mensal`, `vw_dashboard_anual` e `vw_dashboard_resumo_geral`.
+- As definições SQL dessas views e o schema completo das tabelas financeiras não estão versionados na pasta `gestao/` deste repositório. Assim, não é possível auditar com segurança a composição de `custo_total`, `lucro_operacional` e `margem_percentual`, nem confirmar se compras de estoque e despesas estão sendo contabilizadas uma única vez.
+- **Bloqueio para correção dos cálculos:** obter uma exportação do schema e das definições das views do projeto Supabase de testes (sem dados pessoais/financeiros reais). Não executar migrações nem alterações no banco de produção nesta etapa.
+- Nenhum cálculo financeiro ou dado de produção foi alterado nesta revisão.
