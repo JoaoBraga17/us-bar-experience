@@ -68,9 +68,9 @@ function openMobileMenu(){
 function scheduleIdleTimeout(){
   stopIdleMonitor();
   idleTimer=setTimeout(async()=>{
-    try{if(client())await client().auth.signOut();}
+    try{if(client())await client().auth.signOut({scope:"local"});}
     catch(error){console.error("Encerrar sessão por inatividade:",error);}
-    sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+    sessionStorage.clear();
     showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");
   },IDLE_LIMIT_MS);
 }
@@ -98,7 +98,7 @@ function localDateISO(value=new Date()){
   return `${date.year}-${date.month}-${date.day}`;
 }
 
-function showLogin(message=""){stopIdleMonitor();sessionStorage.removeItem(LAST_ACTIVITY_KEY);closeMobileMenu();loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
+function showLogin(message=""){stopIdleMonitor();sessionStorage.clear();closeMobileMenu();loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
 function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";startIdleMonitor();}
 function showSection(name){
   const sections=["inicio","eventos","comercial","estoque","financeiro","equipe","relatorios"];
@@ -832,7 +832,7 @@ document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"&&!dashboardView.classList.contains("hidden")){
     const last=Number(sessionStorage.getItem(LAST_ACTIVITY_KEY)||0);
     if(last&&Date.now()-last>=IDLE_LIMIT_MS){
-      client()?.auth.signOut().catch(error=>console.error("Encerrar sessão expirada:",error));
+      client()?.auth.signOut({scope:"local"}).catch(error=>console.error("Encerrar sessão expirada:",error));
       showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");
     }else scheduleIdleTimeout();
   }
