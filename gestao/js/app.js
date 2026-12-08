@@ -177,7 +177,7 @@ function renderEventsCalendar(){
       cellEl.classList.add("has-events");
       const count=document.createElement("span");count.className="calendar-event-count";count.textContent=dayEvents.length===1?"1 evento":dayEvents.length+" eventos";cellEl.append(count);
       dayEvents.slice(0,2).forEach(event=>{
-        const name=document.createElement("button");name.type="button";name.className="calendar-event-name calendar-event-link";const eventTime=event.horario_inicio?String(event.horario_inicio).slice(0,5):(event.horario_montagem?"Montagem "+String(event.horario_montagem).slice(0,5):"");name.textContent=(eventTime?eventTime+" · ":"")+event.nome_evento;name.title="Abrir detalhes: "+event.nome_evento+(eventTime?" — "+eventTime:"");name.addEventListener("click",()=>showEventDetails(event.id));cellEl.append(name);
+        const name=document.createElement("button");name.type="button";name.className="calendar-event-name calendar-event-link";const startTime=event.horario_inicio?String(event.horario_inicio).slice(0,5):"";const endTime=event.horario_fim?String(event.horario_fim).slice(0,5):"";const setupTime=event.horario_montagem?String(event.horario_montagem).slice(0,5):"";const eventTime=startTime?(startTime+(endTime?"–"+endTime:"")):(setupTime?"Montagem "+setupTime:"");name.textContent=(eventTime?eventTime+" · ":"")+event.nome_evento;name.title="Abrir detalhes: "+event.nome_evento+(eventTime?" — "+eventTime:"");name.addEventListener("click",()=>showEventDetails(event.id));cellEl.append(name);
       });
       if(dayEvents.length>2){const more=document.createElement("span");more.className="calendar-more";more.textContent="+"+(dayEvents.length-2)+" outros";cellEl.append(more);}
       cellEl.title=dayEvents.map(event=>event.nome_evento).join(" • ");
