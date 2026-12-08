@@ -104,3 +104,14 @@ A inspeção e as correções seguintes foram realizadas na branch de desenvolvi
 A criação de orçamento ainda executa operações separadas: atualização opcional do lead, inserção do orçamento e inserção do item. O tratamento de interface reduz erros de validação e evita botão travado, mas **não transforma as etapas em uma única transação**. Se a criação do cabeçalho for concluída e a gravação do item falhar, o orçamento parcial deve ser corrigido na homologação, sem reenviar o formulário.
 
 A validação automática do workflow verifica sintaxe/estrutura de código; não substitui testes integrados contra o Supabase descartável. A implementação de RPC transacional, idempotência e testes de concorrência continua bloqueada até o schema completo estar importado e auditado no projeto de testes.
+
+### Aprovação de orçamento — proteção de interface
+
+O handler `approveQuote` foi reforçado:
+- envolve a chamada RPC em `try/catch/finally`;
+- restaura o botão mesmo em exceções;
+- em erro ou resposta incerta, orienta conferir as listas de orçamentos e eventos antes de repetir;
+- atualiza as listas após o retorno da RPC para refletir a situação persistida.
+
+A RPC existente continua responsável pela operação no banco. O frontend não substitui suas validações, autorização, bloqueio transacional ou idempotência. O fluxo precisa ser testado no projeto Supabase descartável, inclusive com timeout simulado e clique concorrente.
+
