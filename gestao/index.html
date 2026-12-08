@@ -13,6 +13,8 @@
   <title>US Bar Gestão</title>
   <link rel="stylesheet" href="./css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="./js/supabase.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
@@ -108,7 +110,7 @@
               <form id="lead-form" class="data-form">
                 <label>Nome do contato<input name="nome_contato" required maxlength="160" placeholder="Nome do responsável"></label>
                 <label>Telefone<input name="telefone" maxlength="40" placeholder="(34) 99999-9999"></label>
-                <label>E-mail<input name="email" type="email" maxlength="180" placeholder="contato@email.com"></label>
+                <label>E-mail (opcional)<input name="email" type="email" maxlength="180" placeholder="contato@email.com"></label>
                 <label>Tipo de evento<input name="tipo_evento" maxlength="100" placeholder="Casamento, aniversário..."></label>
                 <label>Data do evento<input name="data_evento" type="date"></label>
                 <label>Quantidade de convidados<input name="quantidade_convidados" type="number" min="1" step="1" placeholder="Ex.: 100"></label>
@@ -122,7 +124,7 @@
           </div>
 
           <div id="commercial-clientes-panel" class="commercial-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo cliente</h2></div></div><form id="client-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Salvar cliente</button><span id="client-form-message" class="message" role="status"></span></div></form></article><article class="panel"><div class="panel-heading"><div><h2>Carteira de clientes</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Observações</th></tr></thead><tbody id="clients-table"><tr><td colspan="4" class="empty-state">Carregue os clientes para visualizar.</td></tr></tbody></table></div><p id="clients-message" class="message" role="status"></p></article>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo cliente</h2></div></div><form id="client-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail (opcional)<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Salvar cliente</button><span id="client-form-message" class="message" role="status"></span></div></form></article><article class="panel"><div class="panel-heading"><div><h2>Carteira de clientes</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Observações</th></tr></thead><tbody id="clients-table"><tr><td colspan="4" class="empty-state">Carregue os clientes para visualizar.</td></tr></tbody></table></div><p id="clients-message" class="message" role="status"></p></article>
           </div>
 
           <div id="commercial-orcamentos-panel" class="commercial-tab-panel hidden">
@@ -180,6 +182,16 @@
                 <label>Data da compra<input name="data_compra" type="date" required></label><label>Número da nota<input name="numero_nota" maxlength="80"></label>
                 <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label><label>Valor unitário (R$)<input name="valor_unitario" type="number" min="0" step="0.01" required></label>
                 <label>Forma de pagamento<input name="forma_pagamento" maxlength="80" placeholder="Pix, cartão, dinheiro..."></label>
+                <div class="wide-field invoice-tools">
+                  <div class="invoice-tool-actions">
+                    <button type="button" id="purchase-qr-start" class="secondary-button">Ler QR Code</button>
+                    <label class="invoice-file-button">Fotografar / anexar nota<input id="purchase-invoice-image" type="file" accept="image/*" capture="environment"></label>
+                  </div>
+                  <div id="purchase-qr-reader" class="purchase-qr-reader hidden"></div>
+                  <p id="purchase-reader-message" class="message" role="status">Leia o QR Code ou selecione uma foto da nota para tentar identificar os dados.</p>
+                  <div id="purchase-ocr-result" class="invoice-ocr-result hidden"></div>
+                  <p class="invoice-reader-note">A leitura é automática e precisa ser conferida antes de salvar. Nesta etapa, a imagem não fica arquivada no histórico da compra.</p>
+                </div>
                 <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
                 <div class="form-actions"><button class="primary-button" type="submit">Salvar compra em conferência</button><span id="purchase-form-message" class="message" role="status"></span></div>
               </form>
