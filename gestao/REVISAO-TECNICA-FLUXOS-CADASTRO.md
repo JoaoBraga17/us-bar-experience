@@ -214,3 +214,23 @@ Validação automatizada:
 Limites:
 - Os 11 formulários de cadastro/lançamento continuam precisando de padronização de `try/catch/finally`; não foi feita uma alteração ampla sem homologação porque os fluxos críticos possuem riscos de gravação parcial e resultado incerto.
 - Não houve execução de operações no Supabase nem teste real de autenticação nesta etapa.
+
+## 15. Concorrência no pagamento da equipe — 07/12/2026
+
+O fluxo de pagamento parcial de colaborador foi reforçado no frontend:
+- A atualização agora usa o valor de `valor_pago` lido na consulta como condição adicional do UPDATE.
+- Quando o valor anterior era nulo, usa condição explícita `IS NULL`.
+- A operação solicita o identificador atualizado com `select("id")`; se nenhuma linha retornar, entende que outra operação alterou o registro e não apresenta sucesso.
+- Em conflito, recarrega participações e histórico para que o operador confira o saldo atualizado.
+- Exceções e erros retornam mensagem para conferir o estado antes de tentar novamente.
+
+Limites e validação pendente:
+- A condição otimista reduz sobrescrita concorrente, mas não substitui uma RPC transacional no banco que valide saldo, some pagamentos e grave um histórico imutável.
+- A tabela atual guarda o total acumulado no vínculo equipe/evento; não foi confirmado um ledger de cada pagamento parcial.
+- Não houve teste concorrente real no Supabase. Validar duas sessões tentando lançar pagamento ao mesmo tempo no projeto descartável antes de homologar.
+- Não alterar permissões ou funções no projeto principal para resolver esse fluxo.
+
+Validação automatizada:
+- Commit: `7b0542d0ce0855617bbae06527dd8c203041a364`.
+- GitHub Actions, execução 66: concluída com sucesso.
+
