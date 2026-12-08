@@ -240,10 +240,24 @@ async function loadQuotes(){
 }
 async function approveQuote(id,button){
   if(!window.confirm("Aprovar este orçamento e criar o evento correspondente? Esta ação altera os registros no sistema."))return;
-  button.disabled=true;button.textContent="Aprovando…";
-  const {data,error}=await client().rpc("aprovar_orcamento_e_criar_evento",{p_orcamento_id:id});
-  if(error){button.disabled=false;button.textContent="Aprovar e criar evento";setMessage("quotes-message","Não foi possível aprovar. Confira validade, dados do evento e permissões.");console.error("Aprovação:",error);return;}
-  setMessage("quotes-message","Orçamento aprovado. O evento foi criado ou já existia.");await Promise.all([loadQuotes(),loadEvents()]);
+  button.disabled=true;button.textContent="Aprovando…";setMessage("quotes-message","");
+  try{
+    const {error}=await client().rpc("aprovar_orcamento_e_criar_evento",{p_orcamento_id:id});
+    if(error){
+      setMessage("quotes-message","Não foi possível confirmar a aprovação. Atualize a lista e confira o histórico antes de tentar novamente.");
+      console.error("Aprovação:",error);
+      await Promise.all([loadQuotes(),loadEvents()]);
+      return;
+    }
+    setMessage("quotes-message","Orçamento aprovado. O evento foi criado ou já existia.");
+    await Promise.all([loadQuotes(),loadEvents()]);
+  }catch(error){
+    setMessage("quotes-message","A aprovação não retornou uma resposta confiável. Atualize os orçamentos e eventos antes de tentar novamente.");
+    console.error("Erro na aprovação:",error);
+    await Promise.all([loadQuotes(),loadEvents()]);
+  }finally{
+    button.disabled=false;button.textContent="Aprovar e criar evento";
+  }
 }
 
 
