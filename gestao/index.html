@@ -34,17 +34,17 @@
         <button class="brand-mark brand-home-button" type="button" data-home-nav aria-label="Voltar à visão geral">US<span>BAR</span></button>
         <p class="eyebrow">GESTÃO</p>
         <nav class="main-nav" aria-label="Navegação principal">
-          <button class="nav-item active" data-section="inicio">Visão geral</button>
-          <button class="nav-item" data-section="eventos">Eventos</button>
-          <button class="nav-item" data-section="comercial">Comercial</button>
-          <button class="nav-item" data-section="estoque">Estoque</button>
-          <button class="nav-item" data-section="financeiro">Financeiro</button>
-          <button class="nav-item" data-section="equipe">Equipe</button>
-          <button class="nav-item" data-section="relatorios">Relatórios</button>
+          <button type="button" class="nav-item active" data-section="inicio">Visão geral</button>
+          <button type="button" class="nav-item" data-section="eventos">Eventos</button>
+          <button type="button" class="nav-item" data-section="comercial">Comercial</button>
+          <button type="button" class="nav-item" data-section="estoque">Estoque</button>
+          <button type="button" class="nav-item" data-section="financeiro">Financeiro</button>
+          <button type="button" class="nav-item" data-section="equipe">Equipe</button>
+          <button type="button" class="nav-item" data-section="relatorios">Relatórios</button>
         </nav>
         <div class="sidebar-footer">
           <span id="user-email" class="muted small"></span>
-          <button id="logout-button" class="logout-button">Sair</button>
+          <button type="button" id="logout-button" class="logout-button">Sair</button>
         </div>
       </aside>
 
@@ -57,7 +57,7 @@
         <section id="section-inicio" class="content-section">
           <div class="welcome-row">
             <div><h2>Resumo da operação</h2><p class="muted">Indicadores consolidados do negócio.</p></div>
-            <button id="refresh-button" class="secondary-button">Atualizar dados</button>
+            <button type="button" id="refresh-button" class="secondary-button">Atualizar dados</button>
           </div>
           <div class="kpi-grid">
             <article class="kpi-card"><span>Eventos realizados</span><strong id="kpi-events">—</strong><small>Eventos concluídos</small></article>
@@ -74,7 +74,7 @@
         </section>
 
         <section id="section-eventos" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Agenda de eventos</h2><p class="muted">Consulte os eventos criados a partir dos orçamentos aprovados.</p></div><button id="events-refresh" class="secondary-button">Atualizar lista</button></div>
+          <div class="welcome-row"><div><h2>Agenda de eventos</h2><p class="muted">Consulte os eventos criados a partir dos orçamentos aprovados.</p></div><button type="button" id="events-refresh" class="secondary-button">Atualizar lista</button></div>
           <article class="panel agenda-calendar-panel">
             <div class="panel-heading agenda-calendar-heading">
               <div><h2>Calendário mensal</h2><p class="muted">Visualização das datas já cadastradas. Horários e disponibilidade de equipes serão adicionados após a validação do banco.</p></div>
@@ -92,8 +92,8 @@
         </section>
 
         <section id="section-comercial" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Relacionamento e vendas</h2><p class="muted">Organize contatos, clientes e propostas comerciais.</p></div><button id="commercial-refresh" class="secondary-button">Atualizar dados</button></div>
-          <div class="subnav" role="tablist" aria-label="Áreas comerciais"><button class="subnav-button active" data-commercial-tab="leads">Leads</button><button class="subnav-button" data-commercial-tab="clientes">Clientes</button><button class="subnav-button" data-commercial-tab="orcamentos">Orçamentos</button></div>
+          <div class="welcome-row"><div><h2>Relacionamento e vendas</h2><p class="muted">Organize contatos, clientes e propostas comerciais.</p></div><button type="button" id="commercial-refresh" class="secondary-button">Atualizar dados</button></div>
+          <div class="subnav" role="tablist" aria-label="Áreas comerciais"><button type="button" class="subnav-button active" data-commercial-tab="leads">Leads</button><button type="button" class="subnav-button" data-commercial-tab="clientes">Clientes</button><button type="button" class="subnav-button" data-commercial-tab="orcamentos">Orçamentos</button></div>
 
           <div id="commercial-leads-panel" class="commercial-tab-panel">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo contato</h2><p class="muted">Registre uma oportunidade recebida pela US Bar.</p></div></div>
@@ -139,8 +139,8 @@
         </section>
 
         <section id="section-estoque" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Controle de estoque</h2><p class="muted">Produtos, fornecedores, compras e movimentações.</p></div><button id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
-          <div class="subnav" role="tablist" aria-label="Áreas do estoque"><button class="subnav-button active" data-stock-tab="produtos">Produtos</button><button class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button class="subnav-button" data-stock-tab="compras">Compras</button><button class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
+          <div class="welcome-row"><div><h2>Controle de estoque</h2><p class="muted">Produtos, fornecedores, compras e movimentações.</p></div><button type="button" id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
+          <div class="subnav" role="tablist" aria-label="Áreas do estoque"><button type="button" class="subnav-button active" data-stock-tab="produtos">Produtos</button><button type="button" class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button type="button" class="subnav-button" data-stock-tab="compras">Compras</button><button type="button" class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
           <div id="stock-produtos-panel" class="stock-tab-panel">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo produto</h2><p class="muted">O saldo e o custo médio são atualizados pelas movimentações.</p></div></div>
               <form id="product-form" class="data-form">
@@ -194,12 +194,12 @@
         </section>
         
         <section id="section-financeiro" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Controle financeiro</h2><p class="muted">Recebimentos, despesas e resultado operacional da US Bar.</p></div><button id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
+          <div class="welcome-row"><div><h2>Controle financeiro</h2><p class="muted">Recebimentos, despesas e resultado operacional da US Bar.</p></div><button type="button" id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
           <div class="subnav" role="tablist" aria-label="Áreas financeiras">
-            <button class="subnav-button active" data-finance-tab="resumo">Resumo</button>
-            <button class="subnav-button" data-finance-tab="recebimentos">Recebimentos</button>
-            <button class="subnav-button" data-finance-tab="despesas">Despesas</button>
-            <button class="subnav-button" data-finance-tab="resultados">Resultado por evento</button>
+            <button type="button" class="subnav-button active" data-finance-tab="resumo">Resumo</button>
+            <button type="button" class="subnav-button" data-finance-tab="recebimentos">Recebimentos</button>
+            <button type="button" class="subnav-button" data-finance-tab="despesas">Despesas</button>
+            <button type="button" class="subnav-button" data-finance-tab="resultados">Resultado por evento</button>
           </div>
           <div id="finance-resumo-panel" class="finance-tab-panel">
             <div class="kpi-grid finance-kpi-grid">
@@ -249,8 +249,8 @@
         </section>
 
         <section id="section-equipe" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Gestão de equipe</h2><p class="muted">Colaboradores, escala por evento e pagamentos.</p></div><button id="team-refresh" class="secondary-button">Atualizar equipe</button></div>
-          <div class="subnav" role="tablist" aria-label="Áreas da equipe"><button class="team-subnav-button active" data-team-tab="colaboradores">Colaboradores</button><button class="team-subnav-button" data-team-tab="eventos">Equipe por evento</button><button class="team-subnav-button" data-team-tab="historico">Histórico e ganhos</button></div>
+          <div class="welcome-row"><div><h2>Gestão de equipe</h2><p class="muted">Colaboradores, escala por evento e pagamentos.</p></div><button type="button" id="team-refresh" class="secondary-button">Atualizar equipe</button></div>
+          <div class="subnav" role="tablist" aria-label="Áreas da equipe"><button type="button" class="team-subnav-button active" data-team-tab="colaboradores">Colaboradores</button><button type="button" class="team-subnav-button" data-team-tab="eventos">Equipe por evento</button><button type="button" class="team-subnav-button" data-team-tab="historico">Histórico e ganhos</button></div>
           <div id="team-colaboradores-panel" class="team-tab-panel">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo colaborador</h2><p class="muted">Cadastre o nome, a função principal e a situação.</p></div></div><form id="collaborator-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Função principal<input name="funcao" maxlength="100" placeholder="Bartender, auxiliar..."></label><label>Situação<select name="ativo"><option value="true">Ativo</option><option value="false">Inativo</option></select></label><div class="form-actions"><button class="primary-button" type="submit">Cadastrar colaborador</button><span id="collaborator-form-message" class="message" role="status"></span></div></form></article>
             <article class="panel"><div class="panel-heading"><div><h2>Colaboradores cadastrados</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Função</th><th>Situação</th></tr></thead><tbody id="collaborators-table"><tr><td colspan="3" class="empty-state">Carregue os colaboradores.</td></tr></tbody></table></div><p id="collaborators-message" class="message" role="status"></p></article>
@@ -264,8 +264,8 @@
           </div>
         </section>
         <section id="section-relatorios" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Relatórios gerenciais</h2><p class="muted">Acompanhamento anual, mensal, comercial e operacional.</p></div><button id="reports-refresh" class="secondary-button">Atualizar relatórios</button></div>
-          <div class="subnav" role="tablist" aria-label="Áreas dos relatórios"><button class="report-subnav-button active" data-report-tab="resumo">Resumo geral</button><button class="report-subnav-button" data-report-tab="mensal">Mensal</button><button class="report-subnav-button" data-report-tab="anual">Anual</button><button class="report-subnav-button" data-report-tab="comercial">Comercial</button></div>
+          <div class="welcome-row"><div><h2>Relatórios gerenciais</h2><p class="muted">Acompanhamento anual, mensal, comercial e operacional.</p></div><button type="button" id="reports-refresh" class="secondary-button">Atualizar relatórios</button></div>
+          <div class="subnav" role="tablist" aria-label="Áreas dos relatórios"><button type="button" class="report-subnav-button active" data-report-tab="resumo">Resumo geral</button><button type="button" class="report-subnav-button" data-report-tab="mensal">Mensal</button><button type="button" class="report-subnav-button" data-report-tab="anual">Anual</button><button type="button" class="report-subnav-button" data-report-tab="comercial">Comercial</button></div>
           <div id="reports-resumo-panel" class="report-tab-panel"><div class="kpi-grid"><article class="kpi-card"><span>Eventos concluídos</span><strong id="report-events">—</strong><small>Total registrado</small></article><article class="kpi-card"><span>Pessoas atendidas</span><strong id="report-people">—</strong><small>Eventos concluídos</small></article><article class="kpi-card"><span>Valor recebido</span><strong id="report-received">—</strong><small>Pagamentos recebidos</small></article><article class="kpi-card"><span>Lucro operacional</span><strong id="report-profit">—</strong><small>Após custos operacionais</small></article></div></div>
           <div id="reports-mensal-panel" class="report-tab-panel hidden"><article class="panel"><div class="panel-heading"><div><h2>Desempenho mensal</h2></div></div><div class="table-wrap"><table><thead><tr><th>Período</th><th>Eventos</th><th>Concluídos</th><th>Pessoas</th><th>Contratado</th><th>Recebido</th><th>A receber</th><th>Custos</th><th>Lucro</th><th>Margem</th></tr></thead><tbody id="reports-monthly-table"><tr><td colspan="10" class="empty-state">Carregue os dados mensais.</td></tr></tbody></table></div></article></div>
           <div id="reports-anual-panel" class="report-tab-panel hidden"><article class="panel"><div class="panel-heading"><div><h2>Desempenho anual</h2></div></div><div class="table-wrap"><table><thead><tr><th>Ano</th><th>Eventos</th><th>Concluídos</th><th>Pessoas</th><th>Contratado</th><th>Recebido</th><th>A receber</th><th>Custos</th><th>Lucro</th><th>Margem</th></tr></thead><tbody id="reports-annual-table"><tr><td colspan="10" class="empty-state">Carregue os dados anuais.</td></tr></tbody></table></div></article></div>
