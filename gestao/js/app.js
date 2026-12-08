@@ -612,7 +612,7 @@ el("expense-form").addEventListener("submit",async event=>{
 document.querySelectorAll("[data-finance-tab]").forEach(button=>button.addEventListener("click",()=>setFinanceTab(button.dataset.financeTab)));
 el("finance-refresh").addEventListener("click",loadFinance);
 
-const stockTabs=["produtos","fornecedores","compras","movimentacoes"];
+const stockTabs=["produtos","fornecedores","compras","saidas","movimentacoes"];
 let stockProducts=[],stockSuppliers=[];
 function setStockTab(tab){
   document.querySelectorAll("[data-stock-tab]").forEach(button=>button.classList.toggle("active",button.dataset.stockTab===tab));
@@ -620,6 +620,7 @@ function setStockTab(tab){
   if(tab==="produtos")loadProducts();
   if(tab==="fornecedores")loadSuppliers();
   if(tab==="compras"){loadSuppliers();loadProducts();loadPurchases();}
+  if(tab==="saidas"){loadProducts();loadStockHistory();}
   if(tab==="movimentacoes"){loadProducts();loadStockHistory();}
 }
 async function loadStock(){await Promise.all([loadProducts(),loadSuppliers(),loadPurchases(),loadStockHistory()]);}
@@ -732,6 +733,7 @@ async function loadProducts(){
   else{body.replaceChildren();data.forEach(product=>{const tr=document.createElement("tr");cell(tr,product.nome);cell(tr,product.categoria);cell(tr,product.marca);cell(tr,product.unidade_medida);cell(tr,number(product.quantidade_atual));cell(tr,number(product.estoque_minimo));cell(tr,money(product.custo_unitario));const status=product.ativo===false?"Inativo":Number(product.quantidade_atual)<=Number(product.estoque_minimo)?"Estoque baixo":"Ativo";cell(tr,status);body.append(tr);});}
   fillSelect("purchase-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
   fillSelect("adjustment-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
+  fillSelect("stock-exit-product",stockProducts.filter(p=>p.ativo!==false),"Selecione um produto",p=>p.nome+" ("+p.unidade_medida+")");
 }
 async function loadSuppliers(){
   const body=el("suppliers-table");if(!body)return;
@@ -807,6 +809,13 @@ el("supplier-form").addEventListener("submit",async event=>{
   }
 });
 window.addEventListener("beforeunload",()=>{if(window.purchaseQrScanner)window.purchaseQrScanner.stop().catch(()=>{});});
+el("purchase-invoice-toggle").addEventListener("click",()=>{
+  const options=el("purchase-invoice-options"),button=el("purchase-invoice-toggle");
+  const opening=options.classList.contains("hidden");
+  options.classList.toggle("hidden",!opening);
+  button.setAttribute("aria-expanded",String(opening));
+  if(!opening)stopPurchaseQrScanner();
+});
 el("purchase-qr-start").addEventListener("click",startPurchaseQrScanner);
 el("purchase-invoice-image").addEventListener("change",event=>readPurchaseInvoice(event.target.files?.[0]));
 el("purchase-form").addEventListener("submit",async event=>{
@@ -832,6 +841,25 @@ el("purchase-form").addEventListener("submit",async event=>{
 el("adjustment-type").addEventListener("change",event=>{
   const field=el("adjustment-cost-field"),input=field.querySelector("input");const isEntry=event.target.value==="entrada";
   field.classList.toggle("hidden",!isEntry);input.required=isEntry;
+});
+el("stock-exit-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,v=formData(form),button=form.querySelector('button[type="submit"]');
+  setBusy(button,true,"Registrando saída");setMessage("stock-exit-message","");
+  try{
+    const qty=Number(v.quantidade);
+    if(!v.produto_id||!Number.isFinite(qty)||qty<=0||v.motivo.trim().length<3){
+      setMessage("stock-exit-message","Selecione o produto, informe uma quantidade positiva e o motivo da saída.");return;
+    }
+    const product=stockProducts.find(item=>item.id===v.produto_id);
+    if(!window.confirm("Registrar a saída de "+number(qty)+" "+(product?.unidade_medida||"unidade(s)")+" de "+(product?.nome||"produto")+"? O sistema verificará o saldo disponível."))return;
+    const {error}=await client().rpc("registrar_ajuste_estoque",{p_produto_id:v.produto_id,p_tipo:"saida",p_quantidade:qty,p_motivo:v.motivo.trim(),p_custo_unitario:null});
+    if(error){setMessage("stock-exit-message","Não foi possível registrar a saída. Confira o saldo e as permissões.");console.error("Saída de estoque:",error);return;}
+    form.reset();setMessage("stock-exit-message","Saída registrada com sucesso.");
+    await Promise.all([loadProducts(),loadStockHistory()]);
+  }catch(error){
+    setMessage("stock-exit-message","Ocorreu uma falha ao registrar. Atualize o estoque antes de tentar novamente.");console.error("Erro saída estoque:",error);
+  }finally{setBusy(button,false,"Registrar saída");}
 });
 el("adjustment-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Registrar ajuste");setMessage("adjustment-form-message","");
