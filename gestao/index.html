@@ -150,7 +150,7 @@
 
         <section id="section-estoque" class="content-section hidden">
           <div class="welcome-row"><div><h2>Estoque</h2></div><button type="button" id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
-          <div class="subnav" role="group" aria-label="Áreas do estoque"><button type="button" class="subnav-button active" data-stock-tab="produtos">Produtos</button><button type="button" class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button type="button" class="subnav-button" data-stock-tab="compras">Compras</button><button type="button" class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
+          <div class="subnav" role="group" aria-label="Áreas do estoque"><button type="button" class="subnav-button active" data-stock-tab="produtos">Produtos</button><button type="button" class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button type="button" class="subnav-button" data-stock-tab="compras">Compras</button><button type="button" class="subnav-button" data-stock-tab="saidas">Saída de produtos</button><button type="button" class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
           <div id="stock-produtos-panel" class="stock-tab-panel">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo produto</h2></div></div>
               <form id="product-form" class="data-form">
@@ -183,20 +183,34 @@
                 <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label><label>Valor unitário (R$)<input name="valor_unitario" type="number" min="0" step="0.01" required></label>
                 <label>Forma de pagamento<input name="forma_pagamento" maxlength="80" placeholder="Pix, cartão, dinheiro..."></label>
                 <div class="wide-field invoice-tools">
-                  <div class="invoice-tool-actions">
-                    <button type="button" id="purchase-qr-start" class="secondary-button">Ler QR Code</button>
-                    <label class="invoice-file-button">Fotografar / selecionar nota<input id="purchase-invoice-image" type="file" accept="image/*" capture="environment"></label>
+                  <button type="button" id="purchase-invoice-toggle" class="secondary-button" aria-expanded="false" aria-controls="purchase-invoice-options">Ler nota</button>
+                  <div id="purchase-invoice-options" class="hidden">
+                    <div class="invoice-tool-actions">
+                      <button type="button" id="purchase-qr-start" class="secondary-button">Ler QR Code</button>
+                      <label class="invoice-file-button">Fotografar / selecionar nota<input id="purchase-invoice-image" type="file" accept="image/*" capture="environment"></label>
+                    </div>
+                    <div id="purchase-qr-reader" class="purchase-qr-reader hidden"></div>
+                    <p id="purchase-reader-message" class="message" role="status">Escolha ler o QR Code ou fotografar/selecionar a nota.</p>
+                    <div id="purchase-ocr-result" class="invoice-ocr-result hidden"></div>
+                    <p class="invoice-reader-note">Confira os dados identificados antes de salvar. A imagem não fica arquivada no histórico da compra.</p>
                   </div>
-                  <div id="purchase-qr-reader" class="purchase-qr-reader hidden"></div>
-                  <p id="purchase-reader-message" class="message" role="status">Leia o QR Code ou selecione uma foto da nota para tentar identificar os dados.</p>
-                  <div id="purchase-ocr-result" class="invoice-ocr-result hidden"></div>
-                  <p class="invoice-reader-note">A leitura é automática e precisa ser conferida antes de salvar. Nesta etapa, a imagem não fica arquivada no histórico da compra.</p>
                 </div>
                 <label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
                 <div class="form-actions"><button class="primary-button" type="submit">Salvar compra em conferência</button><span id="purchase-form-message" class="message" role="status"></span></div>
               </form>
             </article>
             <article class="panel"><div class="panel-heading"><div><h2>Compras registradas</h2></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="purchases-table"><tr><td colspan="6" class="empty-state">Carregue as compras.</td></tr></tbody></table></div><p id="purchases-message" class="message" role="status"></p></article>
+          </div>
+          <div id="stock-saidas-panel" class="stock-tab-panel hidden">
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Registrar saída de produtos</h2></div></div>
+              <form id="stock-exit-form" class="data-form">
+                <label>Produto<select name="produto_id" id="stock-exit-product" required><option value="">Carregando produtos...</option></select></label>
+                <label>Quantidade<input name="quantidade" type="number" min="0.001" step="0.001" required></label>
+                <label class="wide-field">Motivo da saída<input name="motivo" required minlength="3" maxlength="180" placeholder="Ex.: Uso em evento, perda ou consumo interno"></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Registrar saída</button><span id="stock-exit-message" class="message" role="status"></span></div>
+              </form>
+            </article>
+            <article class="panel"><div class="panel-heading"><div><h2>Movimentações recentes</h2></div></div><div class="table-wrap"><table><thead id="stock-exit-history-head"></thead><tbody id="stock-exit-history-table"><tr><td class="empty-state">Carregue o histórico.</td></tr></tbody></table></div></article>
           </div>
           <div id="stock-movimentacoes-panel" class="stock-tab-panel hidden">
             <article class="panel form-panel"><div class="panel-heading"><div><h2>Ajuste manual de estoque</h2></div></div>
