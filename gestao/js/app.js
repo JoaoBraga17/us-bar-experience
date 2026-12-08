@@ -677,16 +677,25 @@ el("lead-form").addEventListener("submit",async event=>{
   }finally{setBusy(button,false,"Salvar lead");}
 });
 el("quote-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget;const v=formData(form);const button=form.querySelector("button[type=submit]");setBusy(button,true,"Criar orçamento");setMessage("quote-form-message","");
-  const quotePayload={cliente_id:v.cliente_id,lead_id:v.lead_id||null,nome_evento:v.nome_evento.trim(),tipo_evento:v.tipo_evento.trim()||null,data_evento:v.data_evento,quantidade_convidados:Number(v.quantidade_convidados),duracao_horas:v.duracao_horas?Number(v.duracao_horas):4,validade:v.validade||null,observacoes:v.observacoes.trim()||null,status:"em_elaboracao"};
-  if(v.lead_id){const linked=await client().from("leads").update({cliente_id:v.cliente_id}).eq("id",v.lead_id);if(linked.error){setBusy(button,false,"Criar orçamento");setMessage("quote-form-message","Não foi possível vincular o lead ao cliente selecionado.");console.error("Vincular lead:",linked.error);return;}}
-  const created=await client().from("orcamentos").insert(quotePayload).select("id").single();
-  if(created.error){setBusy(button,false,"Criar orçamento");setMessage("quote-form-message","Não foi possível criar o orçamento. Revise os dados.");console.error("Criar orçamento:",created.error);return;}
-  const itemPayload={orcamento_id:created.data.id,descricao:v.descricao_item.trim(),quantidade:Number(v.quantidade_item),valor_unitario:Number(v.valor_unitario),valor_total:Number(v.quantidade_item)*Number(v.valor_unitario)};
-  const item=await client().from("itens_orcamento").insert(itemPayload);
-  setBusy(button,false,"Criar orçamento");
-  if(item.error){setMessage("quote-form-message","O orçamento foi criado, mas o item não foi salvo. Não envie novamente; revise o orçamento antes de continuar.");console.error("Item do orçamento:",item.error);await loadQuotes();return;}
-  form.reset();setMessage("quote-form-message","Orçamento criado e total calculado pelo banco.");await Promise.all([loadQuotes(),loadLeads()]);
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Criar orçamento");setMessage("quote-form-message","");
+  try{
+    const guests=Number(v.quantidade_convidados),duration=v.duracao_horas===""?4:Number(v.duracao_horas),quantity=Number(v.quantidade_item),unit=Number(v.valor_unitario),total=quantity*unit;
+    if(!v.cliente_id||!v.nome_evento.trim()||!v.data_evento||!Number.isInteger(guests)||guests<1){setMessage("quote-form-message","Selecione o cliente e informe evento, data e quantidade inteira de convidados.");return;}
+    if(!Number.isFinite(duration)||duration<1||!v.descricao_item.trim()||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(unit)||unit<0||!Number.isFinite(total)){setMessage("quote-form-message","Confira duração, descrição, quantidade e valor unitário do item.");return;}
+    const quotePayload={cliente_id:v.cliente_id,lead_id:v.lead_id||null,nome_evento:v.nome_evento.trim(),tipo_evento:v.tipo_evento.trim()||null,data_evento:v.data_evento,quantidade_convidados:guests,duracao_horas:duration,validade:v.validade||null,observacoes:v.observacoes.trim()||null,status:"em_elaboracao"};
+    if(v.lead_id){
+      const linked=await client().from("leads").update({cliente_id:v.cliente_id}).eq("id",v.lead_id);
+      if(linked.error){setMessage("quote-form-message","Não foi possível vincular o lead ao cliente selecionado. Nenhum orçamento foi criado.");console.error("Vincular lead:",linked.error);return;}
+    }
+    const created=await client().from("orcamentos").insert(quotePayload).select("id").single();
+    if(created.error){setMessage("quote-form-message","Não foi possível confirmar a criação do orçamento. Atualize a lista antes de tentar novamente.");console.error("Criar orçamento:",created.error);await loadQuotes();return;}
+    const itemPayload={orcamento_id:created.data.id,descricao:v.descricao_item.trim(),quantidade,valor_unitario:unit,valor_total:total};
+    const item=await client().from("itens_orcamento").insert(itemPayload);
+    if(item.error){setMessage("quote-form-message","O orçamento foi criado, mas o item não foi salvo. Não envie novamente; localize o orçamento na lista e corrija o item.");console.error("Item do orçamento:",item.error);await loadQuotes();return;}
+    form.reset();form.elements.duracao_horas.value="4";form.elements.quantidade_item.value="1";setMessage("quote-form-message","Orçamento criado e total calculado pelo banco.");await Promise.all([loadQuotes(),loadLeads()]);
+  }catch(error){
+    setMessage("quote-form-message","Ocorreu uma falha durante a criação. Atualize a lista de orçamentos antes de tentar novamente para evitar duplicidade.");console.error("Erro criar orçamento:",error);await loadQuotes();
+  }finally{setBusy(button,false,"Criar orçamento");}
 });
 document.querySelectorAll(".subnav-button").forEach(button=>button.addEventListener("click",()=>setCommercialTab(button.dataset.commercialTab)));
 el("commercial-refresh").addEventListener("click",loadCommercial);
