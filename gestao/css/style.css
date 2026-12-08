@@ -672,3 +672,9 @@ body {
 .invoice-ocr-result { padding:10px 12px; border:1px solid var(--line); border-radius:8px; color:var(--sand); font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
 .invoice-reader-note { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
 @media(max-width:640px){.invoice-tool-actions{align-items:stretch;flex-direction:column}.invoice-tool-actions button,.invoice-file-button{width:100%}}
+
+
+/* Filtro compacto do catálogo de produtos */
+.product-filter-label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;white-space:nowrap}
+.product-filter-label select{min-width:170px;max-width:220px;padding:9px 11px;border:1px solid rgba(197,164,90,.24);border-radius:9px;background:#14130f;color:var(--sand);color-scheme:dark}
+@media(max-width:640px){.product-filter-label{width:100%;align-items:stretch;flex-direction:column;white-space:normal}.product-filter-label select{width:100%;max-width:none}}
