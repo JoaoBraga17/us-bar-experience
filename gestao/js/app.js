@@ -556,18 +556,35 @@ async function loadStockHistory(){
   renderGenericHistory(data||[]);setMessage("stock-history-message","");
 }
 el("product-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar produto");
-  const payload={nome:v.nome.trim(),categoria:v.categoria.trim()||null,marca:v.marca.trim()||null,unidade_medida:v.unidade_medida.trim(),estoque_minimo:Number(v.estoque_minimo)||0,observacoes:v.observacoes.trim()||null};
-  const {error}=await client().from("produtos").insert(payload);setBusy(button,false,"Cadastrar produto");
-  if(error){setMessage("product-form-message","Não foi possível cadastrar o produto. Revise os dados.");console.error("Cadastrar produto:",error);return;}
-  form.reset();form.elements.estoque_minimo.value="0";setMessage("product-form-message","Produto cadastrado.");await loadProducts();
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar produto");setMessage("product-form-message","");
+  try{
+    const minimum=v.estoque_minimo===""?0:Number(v.estoque_minimo);
+    if(!v.nome.trim()||!v.unidade_medida.trim()||!Number.isFinite(minimum)||minimum<0){setMessage("product-form-message","Informe nome, unidade de medida e estoque mínimo válido (zero ou maior).");return;}
+    const payload={nome:v.nome.trim(),categoria:v.categoria.trim()||null,marca:v.marca.trim()||null,unidade_medida:v.unidade_medida.trim(),estoque_minimo:minimum,observacoes:v.observacoes.trim()||null};
+    const {error}=await client().from("produtos").insert(payload);
+    if(error){setMessage("product-form-message","Não foi possível cadastrar o produto. Revise os dados.");console.error("Cadastrar produto:",error);return;}
+    form.reset();form.elements.estoque_minimo.value="0";setMessage("product-form-message","Produto cadastrado.");await loadProducts();
+  }catch(error){
+    setMessage("product-form-message","Ocorreu uma falha ao cadastrar. Atualize a lista de produtos antes de tentar novamente.");console.error("Erro ao cadastrar produto:",error);
+  }finally{
+    setBusy(button,false,"Cadastrar produto");
+  }
 });
 el("supplier-form").addEventListener("submit",async event=>{
-  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar fornecedor");
-  const payload={nome:v.nome.trim(),documento:v.documento.trim()||null,telefone:v.telefone.trim()||null,email:v.email.trim()||null,observacoes:v.observacoes.trim()||null};
-  const {error}=await client().from("fornecedores").insert(payload);setBusy(button,false,"Cadastrar fornecedor");
-  if(error){setMessage("supplier-form-message","Não foi possível cadastrar o fornecedor. Revise os dados.");console.error("Cadastrar fornecedor:",error);return;}
-  form.reset();setMessage("supplier-form-message","Fornecedor cadastrado.");await loadSuppliers();
+  event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Cadastrar fornecedor");setMessage("supplier-form-message","");
+  try{
+    if(!v.nome.trim()){setMessage("supplier-form-message","Informe o nome ou a razão social do fornecedor.");return;}
+    const email=v.email.trim();
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMessage("supplier-form-message","Confira o formato do e-mail informado.");return;}
+    const payload={nome:v.nome.trim(),documento:v.documento.trim()||null,telefone:v.telefone.trim()||null,email:email||null,observacoes:v.observacoes.trim()||null};
+    const {error}=await client().from("fornecedores").insert(payload);
+    if(error){setMessage("supplier-form-message","Não foi possível cadastrar o fornecedor. Revise os dados.");console.error("Cadastrar fornecedor:",error);return;}
+    form.reset();setMessage("supplier-form-message","Fornecedor cadastrado.");await loadSuppliers();
+  }catch(error){
+    setMessage("supplier-form-message","Ocorreu uma falha ao cadastrar. Atualize a lista de fornecedores antes de tentar novamente.");console.error("Erro ao cadastrar fornecedor:",error);
+  }finally{
+    setBusy(button,false,"Cadastrar fornecedor");
+  }
 });
 el("purchase-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar compra em conferência");setMessage("purchase-form-message","");
