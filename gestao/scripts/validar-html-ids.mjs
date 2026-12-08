@@ -21,6 +21,9 @@ try {
 if (!/<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1\.0"/i.test(html)) {
   manifestIssues.push("HTML: viewport móvel ausente ou inválido");
 }
+if (/\\\\n\\s*</.test(html)) {
+  manifestIssues.push("HTML: sequência literal \\n encontrada; usar quebra de linha real");
+}
 if (!html.includes('<link rel="manifest" href="./manifest.webmanifest">')) {
   manifestIssues.push("HTML: manifesto PWA não vinculado");
 }
