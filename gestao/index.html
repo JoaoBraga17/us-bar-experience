@@ -22,7 +22,7 @@
       <div class="brand-mark">US<span>BAR</span></div>
       <p class="eyebrow">CONTROLE INTERNO</p>
       <h1>US Bar <span>Gestão</span></h1>
-      <p class="muted">Acesse seu ambiente administrativo.</p>
+      
       <form id="login-form" class="login-card">
         <label for="email">E-mail</label>
         <input id="email" name="email" type="email" autocomplete="username" placeholder="seu@email.com" required>
@@ -59,12 +59,12 @@
       <div class="main-area">
         <header class="topbar">
           <div><p class="eyebrow">US BAR • ADMINISTRAÇÃO</p><h1 id="page-title">Visão geral</h1></div>
-          <div class="topbar-actions"><button id="privacy-toggle" class="privacy-toggle" type="button" aria-pressed="false">◉ Ocultar valores</button><span class="access-label">AMBIENTE RESTRITO</span></div>
+          <div class="topbar-actions"><button id="privacy-toggle" class="privacy-toggle" type="button" aria-pressed="false">◉ Ocultar valores</button></div>
         </header>
 
         <section id="section-inicio" class="content-section">
           <div class="welcome-row">
-            <div><h2>Resumo da operação</h2><p class="muted">Indicadores consolidados do negócio.</p></div>
+            <div><h2>Resumo da operação</h2></div>
             <button type="button" id="refresh-button" class="secondary-button">Atualizar dados</button>
           </div>
           <div class="kpi-grid">
@@ -74,18 +74,18 @@
             <article class="kpi-card"><span>Lucro operacional</span><strong id="kpi-profit">—</strong><small>Recebimentos menos custos</small></article>
           </div>
           <div class="dashboard-grid">
-            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Movimento financeiro</h2><p class="muted">Últimos seis períodos disponíveis.</p></div></div><div id="monthly-chart" class="monthly-chart"><p class="empty-state">Os dados aparecerão após a conexão.</p></div><div class="chart-legend"><span><i class="legend-received"></i> Recebido</span><span><i class="legend-cost"></i> Custos</span></div></article>
-            <article class="panel commercial-panel"><div class="panel-heading"><div><h2>Comercial</h2><p class="muted">Indicadores do período mais recente.</p></div></div><div class="commercial-stats"><div><span>Leads recebidos</span><strong id="commercial-leads">—</strong></div><div><span>Leads convertidos</span><strong id="commercial-converted">—</strong></div><div><span>Orçamentos</span><strong id="commercial-quotes">—</strong></div><div><span>Taxa de conversão</span><strong id="commercial-rate">—</strong></div></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Movimento financeiro</h2></div></div><div id="monthly-chart" class="monthly-chart"><p class="empty-state">Os dados aparecerão após a conexão.</p></div><div class="chart-legend"><span><i class="legend-received"></i> Recebido</span><span><i class="legend-cost"></i> Custos</span></div></article>
+            <article class="panel commercial-panel"><div class="panel-heading"><div><h2>Comercial</h2></div></div><div class="commercial-stats"><div><span>Leads recebidos</span><strong id="commercial-leads">—</strong></div><div><span>Leads convertidos</span><strong id="commercial-converted">—</strong></div><div><span>Orçamentos</span><strong id="commercial-quotes">—</strong></div><div><span>Taxa de conversão</span><strong id="commercial-rate">—</strong></div></div></article>
           </div>
-          <article class="panel events-panel"><div class="panel-heading"><div><h2>Eventos recentes</h2><p class="muted">Acompanhamento dos registros mais recentes.</p></div><span class="table-note">Dados do Supabase</span></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Data</th><th>Convidados</th><th>Status</th><th>Recebido</th><th>Resultado</th></tr></thead><tbody id="recent-events"><tr><td colspan="6" class="empty-state">Os eventos aparecerão após a conexão.</td></tr></tbody></table></div></article>
+          <article class="panel events-panel"><div class="panel-heading"><div><h2>Eventos recentes</h2></div><span class="table-note">Dados do Supabase</span></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Data</th><th>Convidados</th><th>Status</th><th>Recebido</th><th>Resultado</th></tr></thead><tbody id="recent-events"><tr><td colspan="6" class="empty-state">Os eventos aparecerão após a conexão.</td></tr></tbody></table></div></article>
           <p id="dashboard-message" class="message" role="status"></p>
         </section>
 
         <section id="section-eventos" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Agenda de eventos</h2><p class="muted">Consulte os eventos criados a partir dos orçamentos aprovados.</p></div><button type="button" id="events-refresh" class="secondary-button">Atualizar lista</button></div>
+          <div class="welcome-row"><div><h2>Eventos</h2></div><button type="button" id="events-refresh" class="secondary-button">Atualizar lista</button></div>
           <article class="panel agenda-calendar-panel">
             <div class="panel-heading agenda-calendar-heading">
-              <div><h2>Calendário mensal</h2><p class="muted">Visualização das datas já cadastradas. Horários e disponibilidade de equipes serão adicionados após a validação do banco.</p></div>
+              <div><h2>Calendário mensal</h2></div>
               <div class="calendar-controls">
                 <button id="calendar-prev" class="secondary-button" type="button" aria-label="Mês anterior">‹</button>
                 <button id="calendar-today" class="secondary-button" type="button">Hoje</button>
@@ -96,15 +96,15 @@
             <div class="calendar-grid" id="events-calendar" role="grid" aria-label="Calendário de eventos"></div>
             <p class="calendar-legend"><span class="calendar-dot"></span> Dia com evento cadastrado</p>
           </article>
-          <article class="panel"><div class="panel-heading"><div><h2>Eventos cadastrados</h2><p class="muted">Informações operacionais e situação de cada evento.</p></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Cliente</th><th>Data</th><th>Convidados</th><th>Status</th><th>Valor contratado</th><th>Detalhes</th></tr></thead><tbody id="events-table"><tr><td colspan="7" class="empty-state">Carregue os eventos para visualizar.</td></tr></tbody></table></div><p id="events-message" class="message" role="status"></p></article><article id="event-detail-panel" class="panel event-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">FICHA OPERACIONAL</p><h2 id="event-detail-title">Detalhes do evento</h2><p id="event-detail-subtitle" class="muted"></p></div><button id="event-detail-close" class="secondary-button" type="button">Fechar detalhes</button></div><div id="event-detail-content" class="event-detail-grid"></div><p id="event-detail-message" class="message" role="status"></p></article>
+          <article class="panel"><div class="panel-heading"><div><h2>Eventos cadastrados</h2></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Cliente</th><th>Data</th><th>Convidados</th><th>Status</th><th>Valor contratado</th><th>Detalhes</th></tr></thead><tbody id="events-table"><tr><td colspan="7" class="empty-state">Carregue os eventos para visualizar.</td></tr></tbody></table></div><p id="events-message" class="message" role="status"></p></article><article id="event-detail-panel" class="panel event-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">FICHA OPERACIONAL</p><h2 id="event-detail-title">Detalhes do evento</h2><p id="event-detail-subtitle" class="muted"></p></div><button id="event-detail-close" class="secondary-button" type="button">Fechar detalhes</button></div><div id="event-detail-content" class="event-detail-grid"></div><p id="event-detail-message" class="message" role="status"></p></article>
         </section>
 
         <section id="section-comercial" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Relacionamento e vendas</h2><p class="muted">Organize contatos, clientes e propostas comerciais.</p></div><button type="button" id="commercial-refresh" class="secondary-button">Atualizar dados</button></div>
+          <div class="welcome-row"><div><h2>Comercial</h2></div><button type="button" id="commercial-refresh" class="secondary-button">Atualizar dados</button></div>
           <div class="subnav" role="group" aria-label="Áreas comerciais"><button type="button" class="subnav-button active" data-commercial-tab="leads">Leads</button><button type="button" class="subnav-button" data-commercial-tab="clientes">Clientes</button><button type="button" class="subnav-button" data-commercial-tab="orcamentos">Orçamentos</button></div>
 
           <div id="commercial-leads-panel" class="commercial-tab-panel">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo contato</h2><p class="muted">Registre uma oportunidade recebida pela US Bar.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo contato</h2></div></div>
               <form id="lead-form" class="data-form">
                 <label>Nome do contato<input name="nome_contato" required maxlength="160" placeholder="Nome do responsável"></label>
                 <label>Telefone<input name="telefone" maxlength="40" placeholder="(34) 99999-9999"></label>
@@ -118,15 +118,15 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Salvar lead</button><span id="lead-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Funil de contatos</h2><p class="muted">Converta um lead em cliente quando houver dados suficientes.</p></div></div><div class="table-wrap"><table><thead><tr><th>Contato</th><th>Telefone</th><th>Evento</th><th>Data</th><th>Status</th><th>Ação</th></tr></thead><tbody id="leads-table"><tr><td colspan="6" class="empty-state">Carregue os leads para visualizar.</td></tr></tbody></table></div><p id="leads-message" class="message" role="status"></p></article><article id="lead-detail-panel" class="panel record-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">HISTÓRICO DO CONTATO</p><h2 id="lead-detail-title">Detalhes do lead</h2><p class="muted">Informações registradas no primeiro atendimento.</p></div><button id="lead-detail-close" class="secondary-button" type="button">Fechar</button></div><div id="lead-detail-content" class="record-detail-grid"></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Funil de contatos</h2></div></div><div class="table-wrap"><table><thead><tr><th>Contato</th><th>Telefone</th><th>Evento</th><th>Data</th><th>Status</th><th>Ação</th></tr></thead><tbody id="leads-table"><tr><td colspan="6" class="empty-state">Carregue os leads para visualizar.</td></tr></tbody></table></div><p id="leads-message" class="message" role="status"></p></article><article id="lead-detail-panel" class="panel record-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">HISTÓRICO DO CONTATO</p><h2 id="lead-detail-title">Detalhes do lead</h2></div><button id="lead-detail-close" class="secondary-button" type="button">Fechar</button></div><div id="lead-detail-content" class="record-detail-grid"></div></article>
           </div>
 
           <div id="commercial-clientes-panel" class="commercial-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo cliente</h2><p class="muted">Cadastre o cliente para vincular a um orçamento.</p></div></div><form id="client-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Salvar cliente</button><span id="client-form-message" class="message" role="status"></span></div></form></article><article class="panel"><div class="panel-heading"><div><h2>Carteira de clientes</h2><p class="muted">Clientes cadastrados a partir do relacionamento comercial.</p></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Observações</th></tr></thead><tbody id="clients-table"><tr><td colspan="4" class="empty-state">Carregue os clientes para visualizar.</td></tr></tbody></table></div><p id="clients-message" class="message" role="status"></p></article>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo cliente</h2></div></div><form id="client-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Salvar cliente</button><span id="client-form-message" class="message" role="status"></span></div></form></article><article class="panel"><div class="panel-heading"><div><h2>Carteira de clientes</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Observações</th></tr></thead><tbody id="clients-table"><tr><td colspan="4" class="empty-state">Carregue os clientes para visualizar.</td></tr></tbody></table></div><p id="clients-message" class="message" role="status"></p></article>
           </div>
 
           <div id="commercial-orcamentos-panel" class="commercial-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo orçamento</h2><p class="muted">Selecione um cliente e registre o primeiro item da proposta. O total é calculado pelo banco.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo orçamento</h2></div></div>
               <form id="quote-form" class="data-form">
                 <label>Cliente<select name="cliente_id" id="quote-client" required><option value="">Carregando clientes...</option></select></label><label>Lead relacionado (opcional)<select name="lead_id" id="quote-lead"><option value="">Nenhum lead vinculado</option></select></label>
                 <label>Nome do evento<input name="nome_evento" required maxlength="160" placeholder="Ex.: Casamento Mariana e Lucas"></label>
@@ -142,15 +142,15 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Criar orçamento</button><span id="quote-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Propostas comerciais</h2><p class="muted">Acompanhe a elaboração, envio e aprovação dos orçamentos.</p></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="quotes-table"><tr><td colspan="6" class="empty-state">Carregue os orçamentos para visualizar.</td></tr></tbody></table></div><p id="quotes-message" class="message" role="status"></p></article><article id="quote-detail-panel" class="panel record-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO DA PROPOSTA</p><h2 id="quote-detail-title">Detalhes do orçamento</h2><p class="muted">Prazos e histórico comercial do orçamento.</p></div><button id="quote-detail-close" class="secondary-button" type="button">Fechar</button></div><div id="quote-detail-content" class="record-detail-grid"></div></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Propostas comerciais</h2></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Cliente</th><th>Data</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="quotes-table"><tr><td colspan="6" class="empty-state">Carregue os orçamentos para visualizar.</td></tr></tbody></table></div><p id="quotes-message" class="message" role="status"></p></article><article id="quote-detail-panel" class="panel record-detail-panel hidden" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO DA PROPOSTA</p><h2 id="quote-detail-title">Detalhes do orçamento</h2></div><button id="quote-detail-close" class="secondary-button" type="button">Fechar</button></div><div id="quote-detail-content" class="record-detail-grid"></div></article>
           </div>
         </section>
 
         <section id="section-estoque" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Controle de estoque</h2><p class="muted">Produtos, fornecedores, compras e movimentações.</p></div><button type="button" id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
+          <div class="welcome-row"><div><h2>Estoque</h2></div><button type="button" id="stock-refresh" class="secondary-button">Atualizar estoque</button></div>
           <div class="subnav" role="group" aria-label="Áreas do estoque"><button type="button" class="subnav-button active" data-stock-tab="produtos">Produtos</button><button type="button" class="subnav-button" data-stock-tab="fornecedores">Fornecedores</button><button type="button" class="subnav-button" data-stock-tab="compras">Compras</button><button type="button" class="subnav-button" data-stock-tab="movimentacoes">Ajustes e histórico</button></div>
           <div id="stock-produtos-panel" class="stock-tab-panel">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo produto</h2><p class="muted">O saldo e o custo médio são atualizados pelas movimentações.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo produto</h2></div></div>
               <form id="product-form" class="data-form">
                 <label>Nome do produto<input name="nome" required maxlength="160" placeholder="Ex.: Gin, vodka, limão"></label>
                 <label>Categoria<input name="categoria" maxlength="100" placeholder="Bebidas, frutas, descartáveis..."></label>
@@ -161,10 +161,10 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Cadastrar produto</button><span id="product-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Produtos cadastrados</h2><p class="muted">Saldo atual, estoque mínimo e custo médio.</p></div></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Marca</th><th>Unidade</th><th>Saldo</th><th>Mínimo</th><th>Custo médio</th><th>Situação</th></tr></thead><tbody id="products-table"><tr><td colspan="8" class="empty-state">Carregue os produtos para visualizar.</td></tr></tbody></table></div><p id="products-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Produtos cadastrados</h2></div></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Marca</th><th>Unidade</th><th>Saldo</th><th>Mínimo</th><th>Custo médio</th><th>Situação</th></tr></thead><tbody id="products-table"><tr><td colspan="8" class="empty-state">Carregue os produtos para visualizar.</td></tr></tbody></table></div><p id="products-message" class="message" role="status"></p></article>
           </div>
           <div id="stock-fornecedores-panel" class="stock-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo fornecedor</h2><p class="muted">Registre os contatos dos fornecedores.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo fornecedor</h2></div></div>
               <form id="supplier-form" class="data-form">
                 <label>Nome / Razão social<input name="nome" required maxlength="160"></label><label>Documento<input name="documento" maxlength="40" placeholder="CPF ou CNPJ"></label><label>Telefone<input name="telefone" maxlength="40"></label><label>E-mail<input name="email" type="email" maxlength="180"></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label>
                 <div class="form-actions"><button class="primary-button" type="submit">Cadastrar fornecedor</button><span id="supplier-form-message" class="message" role="status"></span></div>
@@ -173,7 +173,7 @@
             <article class="panel"><div class="panel-heading"><div><h2>Fornecedores</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Documento</th><th>Telefone</th><th>E-mail</th></tr></thead><tbody id="suppliers-table"><tr><td colspan="4" class="empty-state">Carregue os fornecedores.</td></tr></tbody></table></div><p id="suppliers-message" class="message" role="status"></p></article>
           </div>
           <div id="stock-compras-panel" class="stock-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Registrar compra</h2><p class="muted">Cadastre uma compra com um item. A entrada só ocorre após a confirmação.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Registrar compra</h2></div></div>
               <form id="purchase-form" class="data-form">
                 <label>Fornecedor<select name="fornecedor_id" id="purchase-supplier" required><option value="">Carregando fornecedores...</option></select></label>
                 <label>Produto<select name="produto_id" id="purchase-product" required><option value="">Carregando produtos...</option></select></label>
@@ -184,10 +184,10 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Salvar compra em conferência</button><span id="purchase-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Compras registradas</h2><p class="muted">Confirme somente após revisar os dados da compra.</p></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="purchases-table"><tr><td colspan="6" class="empty-state">Carregue as compras.</td></tr></tbody></table></div><p id="purchases-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Compras registradas</h2></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody id="purchases-table"><tr><td colspan="6" class="empty-state">Carregue as compras.</td></tr></tbody></table></div><p id="purchases-message" class="message" role="status"></p></article>
           </div>
           <div id="stock-movimentacoes-panel" class="stock-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Ajuste manual de estoque</h2><p class="muted">Use para entradas ou saídas que não vieram de uma compra.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Ajuste manual de estoque</h2></div></div>
               <form id="adjustment-form" class="data-form">
                 <label>Produto<select name="produto_id" id="adjustment-product" required><option value="">Carregando produtos...</option></select></label>
                 <label>Tipo<select name="tipo" id="adjustment-type" required><option value="entrada">Entrada</option><option value="saida">Saída</option></select></label>
@@ -197,12 +197,12 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Registrar ajuste</button><span id="adjustment-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Histórico de movimentações</h2><p class="muted">Últimos registros de entradas, saídas e ajustes.</p></div></div><div class="table-wrap"><table><thead id="stock-history-head"></thead><tbody id="stock-history-table"><tr><td class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="stock-history-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Histórico de movimentações</h2></div></div><div class="table-wrap"><table><thead id="stock-history-head"></thead><tbody id="stock-history-table"><tr><td class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="stock-history-message" class="message" role="status"></p></article>
           </div>
         </section>
         
         <section id="section-financeiro" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Controle financeiro</h2><p class="muted">Recebimentos, despesas e resultado operacional da US Bar.</p></div><button type="button" id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
+          <div class="welcome-row"><div><h2>Financeiro</h2></div><button type="button" id="finance-refresh" class="secondary-button">Atualizar financeiro</button></div>
           <div class="subnav" role="group" aria-label="Áreas financeiras">
             <button type="button" class="subnav-button active" data-finance-tab="resumo">Resumo</button>
             <button type="button" class="subnav-button" data-finance-tab="recebimentos">Recebimentos</button>
@@ -216,10 +216,10 @@
               <article class="kpi-card"><span>Em atraso</span><strong id="finance-overdue">—</strong><small>Pendências com vencimento anterior a hoje</small></article>
               <article class="kpi-card"><span>Despesas lançadas</span><strong id="finance-expenses">—</strong><small>Despesas registradas</small></article>
             </div>
-            <article class="panel finance-cash-panel"><div class="panel-heading"><div><h2>Movimento de caixa registrado</h2><p class="muted">Recebimentos pagos menos despesas lançadas, sem substituir o lucro operacional dos eventos.</p></div></div><strong id="finance-cash-result" class="finance-cash-result">—</strong><p id="finance-summary-message" class="message" role="status"></p></article>
+            <article class="panel finance-cash-panel"><div class="panel-heading"><div><h2>Movimento de caixa registrado</h2></div></div><strong id="finance-cash-result" class="finance-cash-result">—</strong><p id="finance-summary-message" class="message" role="status"></p></article>
           </div>
           <div id="finance-recebimentos-panel" class="finance-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo recebimento previsto</h2><p class="muted">Registre o valor a receber. O lançamento começa como pendente.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo recebimento previsto</h2></div></div>
               <form id="payment-form" class="data-form">
                 <label>Evento (opcional)<select name="evento_id" id="payment-event"><option value="">Sem vínculo com evento</option></select></label>
                 <label>Descrição<input name="descricao" required maxlength="180" placeholder="Ex.: Entrada do contrato"></label>
@@ -234,10 +234,10 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Registrar recebimento</button><span id="payment-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Contas a receber</h2><p class="muted">Acompanhe valores previstos, pagos e vencidos.</p></div></div><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>Evento</th><th>Vencimento</th><th>Valor</th><th>Modalidade</th><th>Status</th><th>Ação</th></tr></thead><tbody id="payments-table"><tr><td colspan="7" class="empty-state">Carregue os recebimentos.</td></tr></tbody></table></div><p id="payments-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Contas a receber</h2></div></div><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>Evento</th><th>Vencimento</th><th>Valor</th><th>Modalidade</th><th>Status</th><th>Ação</th></tr></thead><tbody id="payments-table"><tr><td colspan="7" class="empty-state">Carregue os recebimentos.</td></tr></tbody></table></div><p id="payments-message" class="message" role="status"></p></article>
           </div>
           <div id="finance-despesas-panel" class="finance-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Nova despesa</h2><p class="muted">Vincule a um evento ou registre uma despesa geral da operação.</p></div></div>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Nova despesa</h2></div></div>
               <form id="expense-form" class="data-form">
                 <label>Evento (opcional)<select name="evento_id" id="expense-event"><option value="">Despesa geral</option></select></label>
                 <label>Categoria<input name="categoria" required maxlength="100" placeholder="Transporte, material, alimentação..."></label>
@@ -249,30 +249,30 @@
                 <div class="form-actions"><button class="primary-button" type="submit">Salvar despesa</button><span id="expense-form-message" class="message" role="status"></span></div>
               </form>
             </article>
-            <article class="panel"><div class="panel-heading"><div><h2>Despesas registradas</h2><p class="muted">Lançamentos vinculados a eventos e despesas gerais.</p></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Evento</th><th>Forma de pagamento</th><th>Valor</th></tr></thead><tbody id="expenses-table"><tr><td colspan="6" class="empty-state">Carregue as despesas.</td></tr></tbody></table></div><p id="expenses-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Despesas registradas</h2></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Evento</th><th>Forma de pagamento</th><th>Valor</th></tr></thead><tbody id="expenses-table"><tr><td colspan="6" class="empty-state">Carregue as despesas.</td></tr></tbody></table></div><p id="expenses-message" class="message" role="status"></p></article>
           </div>
           <div id="finance-resultados-panel" class="finance-tab-panel hidden">
-            <article class="panel"><div class="panel-heading"><div><h2>Resultado operacional por evento</h2><p class="muted">Valores consolidados pela view financeira existente no banco.</p></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Data</th><th>Contratado</th><th>Recebido</th><th>Saldo</th><th>Custos</th><th>Resultado</th><th>Margem</th></tr></thead><tbody id="finance-results-table"><tr><td colspan="8" class="empty-state">Carregue os resultados.</td></tr></tbody></table></div><p id="finance-results-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Resultado operacional por evento</h2></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Data</th><th>Contratado</th><th>Recebido</th><th>Saldo</th><th>Custos</th><th>Resultado</th><th>Margem</th></tr></thead><tbody id="finance-results-table"><tr><td colspan="8" class="empty-state">Carregue os resultados.</td></tr></tbody></table></div><p id="finance-results-message" class="message" role="status"></p></article>
           </div>
         </section>
 
         <section id="section-equipe" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Gestão de equipe</h2><p class="muted">Colaboradores, escala por evento e pagamentos.</p></div><button type="button" id="team-refresh" class="secondary-button">Atualizar equipe</button></div>
+          <div class="welcome-row"><div><h2>Equipe</h2></div><button type="button" id="team-refresh" class="secondary-button">Atualizar equipe</button></div>
           <div class="subnav" role="group" aria-label="Áreas da equipe"><button type="button" class="team-subnav-button active" data-team-tab="colaboradores">Colaboradores</button><button type="button" class="team-subnav-button" data-team-tab="eventos">Equipe por evento</button><button type="button" class="team-subnav-button" data-team-tab="historico">Histórico e ganhos</button></div>
           <div id="team-colaboradores-panel" class="team-tab-panel">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo colaborador</h2><p class="muted">Cadastre o nome, a função principal e a situação.</p></div></div><form id="collaborator-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Função principal<input name="funcao" maxlength="100" placeholder="Bartender, auxiliar..."></label><label>Situação<select name="ativo"><option value="true">Ativo</option><option value="false">Inativo</option></select></label><div class="form-actions"><button class="primary-button" type="submit">Cadastrar colaborador</button><span id="collaborator-form-message" class="message" role="status"></span></div></form></article>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Novo colaborador</h2></div></div><form id="collaborator-form" class="data-form"><label>Nome<input name="nome" required maxlength="160"></label><label>Função principal<input name="funcao" maxlength="100" placeholder="Bartender, auxiliar..."></label><label>Situação<select name="ativo"><option value="true">Ativo</option><option value="false">Inativo</option></select></label><div class="form-actions"><button class="primary-button" type="submit">Cadastrar colaborador</button><span id="collaborator-form-message" class="message" role="status"></span></div></form></article>
             <article class="panel"><div class="panel-heading"><div><h2>Colaboradores cadastrados</h2></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Função</th><th>Situação</th></tr></thead><tbody id="collaborators-table"><tr><td colspan="3" class="empty-state">Carregue os colaboradores.</td></tr></tbody></table></div><p id="collaborators-message" class="message" role="status"></p></article>
           </div>
           <div id="team-eventos-panel" class="team-tab-panel hidden">
-            <article class="panel form-panel"><div class="panel-heading"><div><h2>Adicionar colaborador ao evento</h2><p class="muted">Registre a função e o valor combinado para o serviço.</p></div></div><form id="team-assignment-form" class="data-form"><label>Evento<select name="evento_id" id="team-event-select" required><option value="">Carregando eventos...</option></select></label><label>Colaborador<select name="colaborador_id" id="team-collaborator-select" required><option value="">Carregando colaboradores...</option></select></label><label>Função no evento<input name="funcao" required maxlength="100"></label><label>Valor combinado (R$)<input name="valor_combinado" type="number" min="0" step="0.01" value="0" required></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Adicionar à equipe</button><span id="team-assignment-message" class="message" role="status"></span></div></form></article>
-            <article class="panel"><div class="panel-heading"><div><h2>Participações e pagamentos</h2><p class="muted">Acompanhe valores combinados, pagos e pendentes.</p></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Colaborador</th><th>Função</th><th>Combinado</th><th>Pago</th><th>Pendente</th><th>Ação</th></tr></thead><tbody id="team-assignments-table"><tr><td colspan="7" class="empty-state">Carregue as participações.</td></tr></tbody></table></div><p id="team-assignments-message" class="message" role="status"></p></article>
+            <article class="panel form-panel"><div class="panel-heading"><div><h2>Adicionar colaborador ao evento</h2></div></div><form id="team-assignment-form" class="data-form"><label>Evento<select name="evento_id" id="team-event-select" required><option value="">Carregando eventos...</option></select></label><label>Colaborador<select name="colaborador_id" id="team-collaborator-select" required><option value="">Carregando colaboradores...</option></select></label><label>Função no evento<input name="funcao" required maxlength="100"></label><label>Valor combinado (R$)<input name="valor_combinado" type="number" min="0" step="0.01" value="0" required></label><label class="wide-field">Observações<textarea name="observacoes" rows="2" maxlength="1000"></textarea></label><div class="form-actions"><button class="primary-button" type="submit">Adicionar à equipe</button><span id="team-assignment-message" class="message" role="status"></span></div></form></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Participações e pagamentos</h2></div></div><div class="table-wrap"><table><thead><tr><th>Evento</th><th>Colaborador</th><th>Função</th><th>Combinado</th><th>Pago</th><th>Pendente</th><th>Ação</th></tr></thead><tbody id="team-assignments-table"><tr><td colspan="7" class="empty-state">Carregue as participações.</td></tr></tbody></table></div><p id="team-assignments-message" class="message" role="status"></p></article>
           </div>
           <div id="team-historico-panel" class="team-tab-panel hidden">
-            <article class="panel"><div class="panel-heading"><div><h2>Histórico de trabalho</h2><p class="muted">Participações e totais por colaborador.</p></div></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Função</th><th>Eventos trabalhados</th><th>Última participação</th><th>Total combinado</th><th>Total recebido</th><th>Pendente</th></tr></thead><tbody id="team-history-table"><tr><td colspan="7" class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="team-history-message" class="message" role="status"></p></article>
+            <article class="panel"><div class="panel-heading"><div><h2>Histórico de trabalho</h2></div></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>Função</th><th>Eventos trabalhados</th><th>Última participação</th><th>Total combinado</th><th>Total recebido</th><th>Pendente</th></tr></thead><tbody id="team-history-table"><tr><td colspan="7" class="empty-state">Carregue o histórico.</td></tr></tbody></table></div><p id="team-history-message" class="message" role="status"></p></article>
           </div>
         </section>
         <section id="section-relatorios" class="content-section hidden">
-          <div class="welcome-row"><div><h2>Relatórios gerenciais</h2><p class="muted">Acompanhamento anual, mensal, comercial e operacional.</p></div><button type="button" id="reports-refresh" class="secondary-button">Atualizar relatórios</button></div>
+          <div class="welcome-row"><div><h2>Relatórios</h2></div><button type="button" id="reports-refresh" class="secondary-button">Atualizar relatórios</button></div>
           <div class="subnav" role="group" aria-label="Áreas dos relatórios"><button type="button" class="report-subnav-button active" data-report-tab="resumo">Resumo geral</button><button type="button" class="report-subnav-button" data-report-tab="mensal">Mensal</button><button type="button" class="report-subnav-button" data-report-tab="anual">Anual</button><button type="button" class="report-subnav-button" data-report-tab="comercial">Comercial</button></div>
           <div id="reports-resumo-panel" class="report-tab-panel"><div class="kpi-grid"><article class="kpi-card"><span>Eventos concluídos</span><strong id="report-events">—</strong><small>Total registrado</small></article><article class="kpi-card"><span>Pessoas atendidas</span><strong id="report-people">—</strong><small>Eventos concluídos</small></article><article class="kpi-card"><span>Valor recebido</span><strong id="report-received">—</strong><small>Pagamentos recebidos</small></article><article class="kpi-card"><span>Lucro operacional</span><strong id="report-profit">—</strong><small>Após custos operacionais</small></article></div></div>
           <div id="reports-mensal-panel" class="report-tab-panel hidden"><article class="panel"><div class="panel-heading"><div><h2>Desempenho mensal</h2></div></div><div class="table-wrap"><table><thead><tr><th>Período</th><th>Eventos</th><th>Concluídos</th><th>Pessoas</th><th>Contratado</th><th>Recebido</th><th>A receber</th><th>Custos</th><th>Lucro</th><th>Margem</th></tr></thead><tbody id="reports-monthly-table"><tr><td colspan="10" class="empty-state">Carregue os dados mensais.</td></tr></tbody></table></div></article></div>
@@ -280,7 +280,7 @@
           <div id="reports-comercial-panel" class="report-tab-panel hidden"><article class="panel"><div class="panel-heading"><div><h2>Desempenho comercial mensal</h2></div></div><div class="table-wrap"><table><thead><tr><th>Período</th><th>Leads</th><th>Convertidos</th><th>Orçamentos</th><th>Valor orçado</th><th>Conversão</th></tr></thead><tbody id="reports-commercial-monthly-table"><tr><td colspan="6" class="empty-state">Carregue os dados comerciais.</td></tr></tbody></table></div></article><article class="panel"><div class="panel-heading"><div><h2>Desempenho comercial anual</h2></div></div><div class="table-wrap"><table><thead><tr><th>Ano</th><th>Leads</th><th>Convertidos</th><th>Orçamentos</th><th>Valor orçado</th><th>Conversão</th></tr></thead><tbody id="reports-commercial-annual-table"><tr><td colspan="6" class="empty-state">Carregue os dados comerciais.</td></tr></tbody></table></div></article></div>
           <p id="reports-message" class="message" role="status"></p>
         </section>
-        <section id="section-placeholder" class="content-section hidden"><article class="panel placeholder-panel"><p class="eyebrow">MÓDULO EM CONSTRUÇÃO</p><h2 id="placeholder-title">Em breve</h2><p class="muted">Esta área será implementada na próxima etapa da US Bar Gestão.</p></article></section>
+        <section id="section-placeholder" class="content-section hidden"><article class="panel placeholder-panel"><p class="eyebrow">MÓDULO EM CONSTRUÇÃO</p><h2 id="placeholder-title">Em breve</h2></article></section>
       </div>
     </section>
   </main>
