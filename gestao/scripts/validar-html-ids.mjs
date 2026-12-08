@@ -30,6 +30,9 @@ if (!css.includes("@media (max-width: 640px)")) {
 
 
 
+const buttonsWithoutType = [...html.matchAll(/<button\b(?![^>]*\btype\s*=)[^>]*>/gi)].length;
+if (buttonsWithoutType) manifestIssues.push("HTML: " + buttonsWithoutType + " botão(ões) sem type explícito");
+
 const formIds = [...html.matchAll(/<form\b[^>]*\bid="([^"]+)"/g)].map((match) => match[1]);
 const submitHandlerIds = [...js.matchAll(/el\("([^"]+)"\)\.addEventListener\("submit"/g)].map((match) => match[1]);
 if (/loginForm\.addEventListener\("submit"/.test(js) && formIds.includes("login-form")) submitHandlerIds.push("login-form");
