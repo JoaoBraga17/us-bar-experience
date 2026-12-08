@@ -83,3 +83,24 @@ Esses handlers restauram o botão nos caminhos de resposta normal, mas ainda nã
 Não foi feita alteração automática em todos os handlers. Colocar `try/catch/finally` em volta de um fluxo não torna suas gravações atômicas e não resolve timeout com resultado desconhecido. Antes de alterar esses fluxos, precisamos homologar as operações transacionais no projeto Supabase descartável.
 
 **Critério para próxima implementação:** primeiro disponibilizar o schema completo no projeto de testes e conferir as definições reais de tabelas, funções, triggers, policies, grants e views. Depois, corrigir os fluxos transacionais; por último, padronizar o tratamento de exceções na interface sem ocultar a possibilidade de uma gravação já ter sido concluída.
+
+
+## Atualização da revisão — 07/12/2026 (continuação)
+
+A inspeção e as correções seguintes foram realizadas na branch de desenvolvimento:
+
+- Login: tratamento de exceções e restauração do botão.
+- Produtos e fornecedores: validações de campos, tratamento de exceções e `finally`.
+- Colaboradores e vínculo de equipe: validações, tratamento de exceções e `finally`.
+- Ajustes de estoque: validação de produto, tipo, quantidade, custo e motivo; chamada continua usando RPC protegida; tratamento de exceções e `finally`.
+- Recebimentos previstos: validação de valor/modalidade/parcelas e tratamento de exceções.
+- Clientes e leads: validação de nome, e-mail e quantidade de convidados; tratamento de exceções.
+- Despesas: validação dos campos essenciais e tratamento de exceções.
+- Compras: validações e recuperação de botão já adicionadas anteriormente; cabeçalho e item continuam sendo duas gravações separadas.
+- Orçamentos: agora validam cliente, evento, data, convidados, duração e item; incluem `try/catch/finally` e alertam para conferir a lista antes de repetir quando o resultado for incerto.
+
+### Limite que permanece nos orçamentos
+
+A criação de orçamento ainda executa operações separadas: atualização opcional do lead, inserção do orçamento e inserção do item. O tratamento de interface reduz erros de validação e evita botão travado, mas **não transforma as etapas em uma única transação**. Se a criação do cabeçalho for concluída e a gravação do item falhar, o orçamento parcial deve ser corrigido na homologação, sem reenviar o formulário.
+
+A validação automática do workflow verifica sintaxe/estrutura de código; não substitui testes integrados contra o Supabase descartável. A implementação de RPC transacional, idempotência e testes de concorrência continua bloqueada até o schema completo estar importado e auditado no projeto de testes.
