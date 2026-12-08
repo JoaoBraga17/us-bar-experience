@@ -10,6 +10,6 @@ if (window.supabase && window.USBAR_SUPABASE_KEY !== "COLE_AQUI_SUA_CHAVE_PUBLIS
   window.usbarSupabase = window.supabase.createClient(
     window.USBAR_SUPABASE_URL,
     window.USBAR_SUPABASE_KEY,
-    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.sessionStorage } }
   );
 }
