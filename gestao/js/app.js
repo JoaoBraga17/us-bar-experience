@@ -615,8 +615,7 @@ el("finance-refresh").addEventListener("click",loadFinance);
 const stockTabs=["produtos","fornecedores","compras","movimentacoes"];
 let stockProducts=[],stockSuppliers=[];
 function setStockTab(tab){
-  window.addEventListener("beforeunload",()=>{if(window.purchaseQrScanner)window.purchaseQrScanner.stop().catch(()=>{});});
-document.querySelectorAll("[data-stock-tab]").forEach(button=>button.classList.toggle("active",button.dataset.stockTab===tab));
+  document.querySelectorAll("[data-stock-tab]").forEach(button=>button.classList.toggle("active",button.dataset.stockTab===tab));
   stockTabs.forEach(key=>el("stock-"+key+"-panel").classList.toggle("hidden",key!==tab));
   if(tab==="produtos")loadProducts();
   if(tab==="fornecedores")loadSuppliers();
@@ -807,6 +806,7 @@ el("supplier-form").addEventListener("submit",async event=>{
     setBusy(button,false,"Cadastrar fornecedor");
   }
 });
+window.addEventListener("beforeunload",()=>{if(window.purchaseQrScanner)window.purchaseQrScanner.stop().catch(()=>{});});
 el("purchase-qr-start").addEventListener("click",startPurchaseQrScanner);
 el("purchase-invoice-image").addEventListener("change",event=>readPurchaseInvoice(event.target.files?.[0]));
 el("purchase-form").addEventListener("submit",async event=>{
