@@ -35,7 +35,10 @@
     </section>
 
     <section id="dashboard-view" class="dashboard-view hidden">
-      <aside class="sidebar">
+      <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-controls="dashboard-sidebar" aria-expanded="false">☰ <span>Menu</span></button>
+      <div id="mobile-menu-backdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
+      <aside id="dashboard-sidebar" class="sidebar">
+        <button id="mobile-menu-close" class="mobile-menu-close" type="button" aria-label="Fechar menu">×</button>
         <button class="brand-mark brand-home-button" type="button" data-home-nav aria-label="Voltar à visão geral">US<span>BAR</span></button>
         <p class="eyebrow">GESTÃO</p>
         <nav class="main-nav" aria-label="Navegação principal">
