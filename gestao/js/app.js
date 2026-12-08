@@ -46,6 +46,50 @@ const percent=value=>`${(Number(value)||0).toLocaleString("pt-BR",{maximumFracti
 const safeText=value=>value===null||value===undefined||value===""?"—":String(value);
 const client=()=>window.usbarSupabase;
 const el=id=>document.getElementById(id);
+const IDLE_LIMIT_MS=15*60*1000;
+const LAST_ACTIVITY_KEY="usbar_gestao_last_activity";
+let idleTimer=null;
+function stopIdleMonitor(){
+  if(idleTimer)clearTimeout(idleTimer);
+  idleTimer=null;
+}
+function closeMobileMenu(){
+  const sidebar=el("dashboard-sidebar"),backdrop=el("mobile-menu-backdrop"),toggle=el("mobile-menu-toggle");
+  sidebar?.classList.remove("is-open");
+  backdrop?.classList.remove("is-visible");
+  toggle?.setAttribute("aria-expanded","false");
+}
+function openMobileMenu(){
+  const sidebar=el("dashboard-sidebar"),backdrop=el("mobile-menu-backdrop"),toggle=el("mobile-menu-toggle");
+  sidebar?.classList.add("is-open");
+  backdrop?.classList.add("is-visible");
+  toggle?.setAttribute("aria-expanded","true");
+}
+function scheduleIdleTimeout(){
+  stopIdleMonitor();
+  idleTimer=setTimeout(async()=>{
+    try{if(client())await client().auth.signOut();}
+    catch(error){console.error("Encerrar sessão por inatividade:",error);}
+    sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+    showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");
+  },IDLE_LIMIT_MS);
+}
+function registerUserActivity(){
+  if(dashboardView.classList.contains("hidden"))return;
+  sessionStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+  scheduleIdleTimeout();
+}
+function startIdleMonitor(){
+  sessionStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+  scheduleIdleTimeout();
+}
+function validateIdleSession(){
+  const last=Number(sessionStorage.getItem(LAST_ACTIVITY_KEY)||0);
+  if(last&&Date.now()-last>=IDLE_LIMIT_MS)return false;
+  sessionStorage.setItem(LAST_ACTIVITY_KEY,String(Date.now()));
+  return true;
+}
+
 const formData=form=>Object.fromEntries(new FormData(form).entries());
 const dateOnly=value=>value?String(value).slice(0,10):"—";
 function localDateISO(value=new Date()){
@@ -54,8 +98,8 @@ function localDateISO(value=new Date()){
   return `${date.year}-${date.month}-${date.day}`;
 }
 
-function showLogin(message=""){loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
-function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";}
+function showLogin(message=""){stopIdleMonitor();sessionStorage.removeItem(LAST_ACTIVITY_KEY);closeMobileMenu();loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
+function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";startIdleMonitor();}
 function showSection(name){
   const sections=["inicio","eventos","comercial","estoque","financeiro","equipe","relatorios"];
   sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
@@ -779,6 +823,20 @@ document.addEventListener("keydown",event=>{
   });
 });
 el("refresh-button").addEventListener("click",loadDashboard);
+el("mobile-menu-toggle").addEventListener("click",()=>el("dashboard-sidebar").classList.contains("is-open")?closeMobileMenu():openMobileMenu());
+el("mobile-menu-close").addEventListener("click",closeMobileMenu);
+el("mobile-menu-backdrop").addEventListener("click",closeMobileMenu);
+document.querySelectorAll(".nav-item,[data-home-nav]").forEach(button=>button.addEventListener("click",closeMobileMenu));
+["pointerdown","keydown","touchstart","scroll"].forEach(type=>document.addEventListener(type,registerUserActivity,{passive:true}));
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&!dashboardView.classList.contains("hidden")){
+    const last=Number(sessionStorage.getItem(LAST_ACTIVITY_KEY)||0);
+    if(last&&Date.now()-last>=IDLE_LIMIT_MS){
+      client()?.auth.signOut().catch(error=>console.error("Encerrar sessão expirada:",error));
+      showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");
+    }else scheduleIdleTimeout();
+  }
+});
 el("logout-button").addEventListener("click",async()=>{
   const button=el("logout-button");button.disabled=true;
   try{
@@ -830,6 +888,7 @@ async function checkSession(){
     const {data,error}=await client().auth.getSession();
     if(error)throw error;
     if(!data?.session){showLogin();return;}
+    if(!validateIdleSession()){await client().auth.signOut();showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");return;}
     if(data.session.user.id!==window.USBAR_ADMIN_ID){
       await client().auth.signOut();
       showLogin("Este usuário não está autorizado a acessar a Gestão.");
