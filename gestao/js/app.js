@@ -817,6 +817,7 @@ el("purchase-invoice-toggle").addEventListener("click",()=>{
   if(!opening)stopPurchaseQrScanner();
 });
 el("purchase-qr-start").addEventListener("click",startPurchaseQrScanner);
+el("purchase-invoice-camera").addEventListener("change",event=>readPurchaseInvoice(event.target.files?.[0]));
 el("purchase-invoice-image").addEventListener("change",event=>readPurchaseInvoice(event.target.files?.[0]));
 el("purchase-form").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,v=formData(form),button=form.querySelector("button[type=submit]");setBusy(button,true,"Salvar compra em conferência");setMessage("purchase-form-message","");
