@@ -98,8 +98,34 @@ function localDateISO(value=new Date()){
   return `${date.year}-${date.month}-${date.day}`;
 }
 
-function showLogin(message=""){stopIdleMonitor();sessionStorage.clear();closeMobileMenu();loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
-function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";startIdleMonitor();}
+function showLogin(message=""){stopIdleMonitor();sessionStorage.clear();closeMobileMenu();window.USBAR_ACCESS=null;loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
+function accessMessage(access){
+  const reasons={
+    profile_not_found:"Seu cadastro ainda não foi localizado. Solicite acesso ao administrador.",
+    approval_pending:"Sua conta está aguardando aprovação do administrador.",
+    request_rejected:"Sua solicitação de acesso foi recusada. Entre em contato com o administrador.",
+    profile_suspended:"Seu acesso está suspenso. Entre em contato com o administrador.",
+    no_active_company:"Sua conta foi aprovada, mas não possui uma empresa ativa vinculada.",
+    company_selection_required:"Sua conta possui mais de uma empresa. A seleção de empresa será disponibilizada na próxima etapa.",
+    access_denied:"Sua conta não possui autorização para acessar o sistema."
+  };
+  return reasons[access?.reason]||"Não foi possível confirmar sua autorização. Tente novamente ou fale com o administrador.";
+}
+async function loadUserAccess(){
+  const {data,error}=await client().rpc("get_my_access_status");
+  if(error)throw error;
+  return data;
+}
+function showDashboard(user,access){
+  window.USBAR_ACCESS=access||null;
+  loginView.classList.add("hidden");dashboardView.classList.remove("hidden");
+  const membership=(access?.memberships||[]).find(item=>item.company_id===access.active_company_id);
+  const company=membership?.company_name||"Empresa";
+  const role=membership?.role||"";
+  el("user-email").textContent=[user.email||"Usuário",company,role].filter(Boolean).join(" · ");
+  dashboardView.querySelectorAll(".form-panel").forEach(panel=>panel.classList.toggle("hidden",role==="viewer"));
+  startIdleMonitor();
+}
 function showSection(name){
   const sections=["inicio","eventos","comercial","estoque","financeiro","equipe","relatorios"];
   sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
@@ -1015,12 +1041,15 @@ loginForm.addEventListener("submit",async event=>{
     const email=el("email").value.trim(),password=el("password").value;
     const {data,error}=await client().auth.signInWithPassword({email,password});
     if(error||!data?.user){showLogin("Não foi possível entrar. Confira e-mail e senha.");return;}
-    if(data.user.id!==window.USBAR_ADMIN_ID){
+    let access;
+    try{access=await loadUserAccess();}
+    catch(accessError){await client().auth.signOut();showLogin("Não foi possível verificar suas permissões. Tente novamente.");console.error("Verificar permissões:",accessError);return;}
+    if(!access?.has_access){
       await client().auth.signOut();
-      showLogin("Acesso não autorizado.");
+      showLogin(accessMessage(access));
       return;
     }
-    showDashboard(data.user);
+    showDashboard(data.user,access);
     await loadDashboard();
   }catch(error){
     console.error("Login:",error);
@@ -1037,12 +1066,13 @@ async function checkSession(){
     if(error)throw error;
     if(!data?.session){showLogin();return;}
     if(!validateIdleSession()){await client().auth.signOut();showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");return;}
-    if(data.session.user.id!==window.USBAR_ADMIN_ID){
+    const access=await loadUserAccess();
+    if(!access?.has_access){
       await client().auth.signOut();
-      showLogin("Este usuário não está autorizado a acessar a Gestão.");
+      showLogin(accessMessage(access));
       return;
     }
-    showDashboard(data.session.user);
+    showDashboard(data.session.user,access);
     await loadDashboard();
   }catch(error){
     console.error("Verificar sessão:",error);
