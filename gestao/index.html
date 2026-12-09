@@ -33,7 +33,16 @@
         <button type="submit" class="primary-button">Entrar</button>
         <p id="login-message" class="message" role="status"></p>
       </form>
-      <p class="security-note">Acesso restrito ao administrador autorizado.</p>
+      <div id="company-select-panel" class="login-card hidden">
+        <p class="eyebrow">SELECIONE O AMBIENTE</p>
+        <h2>Escolha a empresa</h2>
+        <label for="company-select">Empresa</label>
+        <select id="company-select" required></select>
+        <button id="company-select-button" type="button" class="primary-button">Continuar</button>
+        <button id="company-select-back" type="button" class="secondary-button">Voltar</button>
+        <p id="company-select-message" class="message" role="status"></p>
+      </div>
+      <p class="security-note">Acesso liberado após aprovação do administrador.</p>
     </section>
 
     <section id="dashboard-view" class="dashboard-view hidden">

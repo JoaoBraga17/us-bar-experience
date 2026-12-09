@@ -4,6 +4,7 @@ const loginForm=document.getElementById("login-form");
 const loginMessage=document.getElementById("login-message");
 const dashboardMessage=document.getElementById("dashboard-message");
 let financialValuesHidden=false;
+let pendingCompanyUser=null;
 const privateTextOriginals=new WeakMap();
 const money=value=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(value)||0);
 function processPrivateText(node){
@@ -98,8 +99,49 @@ function localDateISO(value=new Date()){
   return `${date.year}-${date.month}-${date.day}`;
 }
 
-function showLogin(message=""){stopIdleMonitor();sessionStorage.clear();closeMobileMenu();loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
-function showDashboard(user){loginView.classList.add("hidden");dashboardView.classList.remove("hidden");el("user-email").textContent=user.email||"Administrador";startIdleMonitor();}
+function showLogin(message=""){stopIdleMonitor();sessionStorage.clear();closeMobileMenu();window.USBAR_ACCESS=null;pendingCompanyUser=null;el("company-select-panel")?.classList.add("hidden");loginForm.classList.remove("hidden");loginView.classList.remove("hidden");dashboardView.classList.add("hidden");loginMessage.textContent=message;}
+function accessMessage(access){
+  const reasons={
+    profile_not_found:"Seu cadastro ainda não foi localizado. Solicite acesso ao administrador.",
+    approval_pending:"Sua conta está aguardando aprovação do administrador.",
+    request_rejected:"Sua solicitação de acesso foi recusada. Entre em contato com o administrador.",
+    profile_suspended:"Seu acesso está suspenso. Entre em contato com o administrador.",
+    no_active_company:"Sua conta foi aprovada, mas não possui uma empresa ativa vinculada.",
+    company_selection_required:"Sua conta possui mais de uma empresa. A seleção de empresa será disponibilizada na próxima etapa.",
+    access_denied:"Sua conta não possui autorização para acessar o sistema."
+  };
+  return reasons[access?.reason]||"Não foi possível confirmar sua autorização. Tente novamente ou fale com o administrador.";
+}
+async function loadUserAccess(){
+  const {data,error}=await client().rpc("get_my_access_status");
+  if(error)throw error;
+  return data;
+}
+function showCompanySelector(user,access){
+  pendingCompanyUser=user;
+  loginMessage.textContent="";
+  loginForm.classList.add("hidden");
+  const panel=el("company-select-panel"),select=el("company-select");
+  select.replaceChildren();
+  (access?.memberships||[]).forEach(membership=>{
+    const option=document.createElement("option");
+    option.value=membership.company_id;
+    option.textContent=membership.company_name+" · "+membership.role;
+    select.append(option);
+  });
+  panel.classList.remove("hidden");
+  setMessage("company-select-message","Sua conta possui acesso a mais de uma empresa. Escolha onde deseja trabalhar.");
+}
+function showDashboard(user,access){
+  window.USBAR_ACCESS=access||null;
+  loginView.classList.add("hidden");dashboardView.classList.remove("hidden");
+  const membership=(access?.memberships||[]).find(item=>item.company_id===access.active_company_id);
+  const company=membership?.company_name||"Empresa";
+  const role=membership?.role||"";
+  el("user-email").textContent=[user.email||"Usuário",company,role].filter(Boolean).join(" · ");
+  dashboardView.querySelectorAll(".form-panel").forEach(panel=>panel.classList.toggle("hidden",role==="viewer"));
+  startIdleMonitor();
+}
 function showSection(name){
   const sections=["inicio","eventos","comercial","estoque","financeiro","equipe","relatorios"];
   sections.forEach(key=>el("section-"+key).classList.toggle("hidden",key!==name));
@@ -1015,12 +1057,19 @@ loginForm.addEventListener("submit",async event=>{
     const email=el("email").value.trim(),password=el("password").value;
     const {data,error}=await client().auth.signInWithPassword({email,password});
     if(error||!data?.user){showLogin("Não foi possível entrar. Confira e-mail e senha.");return;}
-    if(data.user.id!==window.USBAR_ADMIN_ID){
-      await client().auth.signOut();
-      showLogin("Acesso não autorizado.");
+    let access;
+    try{access=await loadUserAccess();}
+    catch(accessError){await client().auth.signOut();showLogin("Não foi possível verificar suas permissões. Tente novamente.");console.error("Verificar permissões:",accessError);return;}
+    if(!access?.has_access && access?.reason==="company_selection_required"){
+      showCompanySelector(data.user,access);
       return;
     }
-    showDashboard(data.user);
+    if(!access?.has_access){
+      await client().auth.signOut();
+      showLogin(accessMessage(access));
+      return;
+    }
+    showDashboard(data.user,access);
     await loadDashboard();
   }catch(error){
     console.error("Login:",error);
@@ -1030,6 +1079,34 @@ loginForm.addEventListener("submit",async event=>{
     button.textContent="Entrar";
   }
 });
+el("company-select-button").addEventListener("click",async()=>{
+  if(!pendingCompanyUser)return;
+  const button=el("company-select-button");
+  button.disabled=true;button.textContent="Verificando…";
+  try{
+    const companyId=el("company-select").value;
+    if(!companyId){setMessage("company-select-message","Selecione uma empresa.");return;}
+    const {error}=await client().rpc("set_my_active_company",{p_company_id:companyId});
+    if(error)throw error;
+    const access=await loadUserAccess();
+    if(!access?.has_access){setMessage("company-select-message",accessMessage(access));return;}
+    const user=pendingCompanyUser;
+    pendingCompanyUser=null;
+    el("company-select-panel").classList.add("hidden");
+    loginForm.classList.remove("hidden");
+    showDashboard(user,access);
+    await loadDashboard();
+  }catch(error){
+    console.error("Selecionar empresa:",error);
+    setMessage("company-select-message","Não foi possível selecionar a empresa. Tente novamente.");
+  }finally{
+    button.disabled=false;button.textContent="Continuar";
+  }
+});
+el("company-select-back").addEventListener("click",async()=>{
+  try{await client().auth.signOut({scope:"local"});}catch(error){console.error("Encerrar seleção:",error);}
+  showLogin("Entre novamente para selecionar uma empresa.");
+});
 async function checkSession(){
   if(!client()){showLogin("A configuração do Supabase ainda precisa ser preenchida.");return;}
   try{
@@ -1037,12 +1114,17 @@ async function checkSession(){
     if(error)throw error;
     if(!data?.session){showLogin();return;}
     if(!validateIdleSession()){await client().auth.signOut();showLogin("Sua sessão foi encerrada após 15 minutos de inatividade. Entre novamente.");return;}
-    if(data.session.user.id!==window.USBAR_ADMIN_ID){
-      await client().auth.signOut();
-      showLogin("Este usuário não está autorizado a acessar a Gestão.");
+    const access=await loadUserAccess();
+    if(!access?.has_access && access?.reason==="company_selection_required"){
+      showCompanySelector(data.session.user,access);
       return;
     }
-    showDashboard(data.session.user);
+    if(!access?.has_access){
+      await client().auth.signOut();
+      showLogin(accessMessage(access));
+      return;
+    }
+    showDashboard(data.session.user,access);
     await loadDashboard();
   }catch(error){
     console.error("Verificar sessão:",error);
