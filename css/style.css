@@ -288,6 +288,42 @@ body.experiencia-ativa main {
     accent-color: var(--dourado);
 }
 
+.opcoes-perfil {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 10px 0 18px;
+    padding: 0;
+    border: 0;
+}
+
+.opcoes-perfil legend {
+    margin-bottom: 9px;
+    color: var(--areia);
+    font-weight: 700;
+}
+
+.opcoes-perfil label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 14px;
+    color: var(--areia);
+    background: #171717;
+    border: 1px solid #5c4828;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.35;
+}
+
+.opcoes-perfil label:has(input:checked) {
+    color: var(--preto);
+    background: var(--dourado);
+    border-color: var(--dourado-claro);
+    font-weight: 700;
+}
+
 .opcoes {
     display: flex;
     flex-wrap: wrap;
