@@ -77,6 +77,8 @@ function criarCardEstado(titulo, texto, mensagemWhatsApp) {
 }
 
 botaoGerar.addEventListener("click", function () {
+    const perfilSelecionado = document.querySelector('input[name="perfil"]:checked');
+    const perfil = perfilSelecionado ? perfilSelecionado.value : "";
     const nome = document.getElementById("nome").value.trim();
     const evento = document.getElementById("evento").value;
     const convidados = document.getElementById("convidados").value;
@@ -103,6 +105,7 @@ botaoGerar.addEventListener("click", function () {
     const precisaDeBase = tipoAlcool !== "sem_alcool";
 
     if (
+        !perfil ||
         !nome ||
         !evento ||
         !convidados ||
@@ -210,6 +213,7 @@ botaoGerar.addEventListener("click", function () {
         // e, em seguida, a frase de atendimento definida para o US Bar.
         if (semCompatibilidade) {
             return "*INFORMAÇÕES DO EVENTO*\n" +
+                "Perfil: " + perfil + "\n" +
                 "Nome: " + nome + "\n" +
                 "Tipo: " + evento + "\n" +
                 "Data: " + dataFormatada + "\n" +
@@ -223,6 +227,7 @@ botaoGerar.addEventListener("click", function () {
 
         return "Olá, US Bar! Gostaria de conhecer melhor a experiência para meu evento.\n\n" +
             "*INFORMAÇÕES DO EVENTO*\n" +
+            "Perfil: " + perfil + "\n" +
             "Nome: " + nome + "\n" +
             "Evento: " + evento + "\n" +
             "Convidados: " + convidados + "\n" +
